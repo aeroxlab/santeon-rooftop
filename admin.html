@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo SANTEON</title>
+  <style>
+    /* ===== VARIABLES VISUALES DEL PANEL ADMIN ===== */
+    :root{
+      --bg:#600000;
+      --bg-dark:#4c0000;
+      --card:#ffffff;
+      --muted:#f2f2f2;
+      --text:#111111;
+      --sub:#666666;
+      --line:#d7d7d7;
+      --accent:#8f1d1d;
+      --accent-soft:#f5eaea;
+      --ok:#1f7a3f;
+      --warn:#b06a00;
+      --danger:#a41f1f;
+      --shadow:0 15px 35px rgba(0,0,0,.18);
+      --radius:22px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    /* ===== ESTRUCTURA GENERAL DE LA PÁGINA ===== */
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:var(--bg);
+      color:#fff;
+      min-height:100vh;
+    }
+
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:24px 16px 40px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:18px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .brand img.logo{
+      width:78px;
+      height:98px;
+      object-fit:contain;
+      border-radius:14px;
+      padding:6px;
+    }
+
+    .brand-text{
+      min-width:0;
+    }
+
+    .brand-title{
+      margin:0;
+      font-size:24px;
+      font-weight:800;
+      line-height:1.1;
+    }
+
+    .brand-sub{
+      margin:4px 0 0;
+      color:rgba(255,255,255,.82);
+      font-size:14px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      border:none;
+      border-radius:999px;
+      padding:12px 18px;
+      font-size:15px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .btn-primary{ background:#111; color:#fff; }
+    .btn-light{ background:#efefef; color:#111; }
+    .btn-soft{
+      background:rgba(255,255,255,.14);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.16);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:16px;
+    }
+
+    .card{
+      background:var(--card);
+      color:var(--text);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+
+    .section-title{
+      margin:0 0 8px;
+      font-size:22px;
+      font-weight:800;
+    }
+
+    .section-sub{
+      margin:0 0 18px;
+      color:var(--sub);
+      font-size:14px;
+      line-height:1.45;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr 180px 160px;
+      gap:10px;
+      align-items:end;
+    }
+
+    .field label{
+      display:block;
+      margin:0 0 8px;
+      font-size:14px;
+      font-weight:700;
+      color:var(--text);
+    }
+
+    .field input,
+    .field select{
+      width:100%;
+      padding:14px;
+      border:1px solid var(--accent);
+      border-radius:14px;
+      font-size:16px;
+      background:#fff;
+      color:#111;
+      outline:none;
+    }
+
+    .field input:focus,
+    .field select:focus{
+      box-shadow:0 0 0 3px rgba(143,29,29,.15);
+    }
+
+    .generated-box{
+      display:none;
+      margin-top:14px;
+      background:var(--accent-soft);
+      border:1px solid #e4c4c4;
+      color:var(--accent);
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .generated-box.show{ display:block; }
+    .generated-code{
+      font-size:22px;
+      font-weight:800;
+      color:#111;
+      margin-top:6px;
+      word-break:break-word;
+    }
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+
+    .metric{
+      background:var(--muted);
+      border-radius:18px;
+      padding:16px;
+      border:1px solid #e8e8e8;
+    }
+
+    .metric .k{
+      margin:0;
+      font-size:13px;
+      color:var(--sub);
+      font-weight:700;
+    }
+
+    .metric .v{
+      margin:8px 0 0;
+      font-size:28px;
+      font-weight:800;
+      color:#111;
+    }
+
+    .metric .s{
+      margin:6px 0 0;
+      font-size:12px;
+      color:var(--sub);
+    }
+
+    .codes-head,
+    .clients-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+
+    .search{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      width:100%;
+    }
+
+    .search input{
+      flex:1;
+      min-width:220px;
+      padding:14px;
+      border:1px solid var(--accent);
+      border-radius:14px;
+      font-size:15px;
+      outline:none;
+    }
+
+    .list{
+      display:grid;
+      gap:12px;
+    }
+
+    .code-item{
+      background:var(--muted);
+      border:1px solid #e8e8e8;
+      border-radius:18px;
+      padding:14px;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:12px;
+      align-items:center;
+    }
+
+    .code-main{ min-width:0; }
+
+    .code-value{
+      flex:1 1 auto;
+      min-width:0;
+      font-size:20px;
+      font-weight:800;
+      color:#111;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      word-break:normal;
+    }
+
+    .code-meta{
+      margin-top:6px;
+      color:var(--sub);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .status{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      margin-top:8px;
+    }
+
+    .status.active{ background:#e8f7ee; color:var(--ok); }
+    .status.expired{ background:#fff1df; color:var(--warn); }
+    .status.disabled{ background:#fdeaea; color:var(--danger); }
+
+    .code-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .mini-btn{
+      border:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+      background:#111;
+      color:#fff;
+    }
+
+    .mini-btn.light{
+      background:#fff;
+      color:#111;
+      border:1px solid #d9d9d9;
+    }
+
+    .mini-btn.danger{
+      background:#fdeaea;
+      color:#a41f1f;
+      border:1px solid #efc3c3;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid #ececec;
+      border-radius:18px;
+      background:#fff;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:900px;
+    }
+
+    th, td{
+      padding:14px 12px;
+      border-bottom:1px solid #efefef;
+      text-align:left;
+      font-size:14px;
+      color:#222;
+      vertical-align:top;
+    }
+
+    th{
+      background:#fafafa;
+      font-size:13px;
+      font-weight:800;
+      color:#555;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+
+    tr:hover td{ background:#fcfcfc; }
+
+    .empty{
+      padding:20px;
+      border:1px dashed #d6d6d6;
+      border-radius:16px;
+      color:#666;
+      font-size:14px;
+      text-align:center;
+      background:#fafafa;
+    }
+
+    .hint{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:var(--accent-soft);
+      color:var(--accent);
+      border:1px solid #e4c4c4;
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .footer-note{
+      margin-top:16px;
+      color:rgba(255,255,255,.82);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+
+    /* ===== MODALES VISUALES DEL PANEL ===== */
+    .success-modal-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:9999;
+    }
+
+    .success-modal-overlay.show{ display:flex; }
+    .success-code.copied-flash{
+      animation:copiedFlash .45s ease;
+    }
+
+    @keyframes copiedFlash{
+      0%{ transform:scale(1); box-shadow:0 0 0 0 rgba(31,122,63,.18); }
+      50%{ transform:scale(1.03); box-shadow:0 0 0 10px rgba(31,122,63,0); }
+      100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(31,122,63,0); }
+    }
+
+    .client-name-cell{
+      min-width:220px;
+      white-space:normal;
+      word-break:break-word;
+      font-weight:700;
+    }
+
+    .success-modal{
+      width:min(92vw,420px);
+      background:#fff;
+      color:#111;
+      border-radius:24px;
+      box-shadow:0 25px 60px rgba(0,0,0,.28);
+      padding:24px 20px 20px;
+      text-align:center;
+    }
+
+    .success-chip{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:62px;
+      height:62px;
+      border-radius:999px;
+      background:#e8f7ee;
+      color:var(--ok);
+      font-size:34px;
+      font-weight:800;
+      margin-bottom:14px;
+    }
+
+    .success-title{
+      margin:0 0 8px;
+      font-size:24px;
+      font-weight:800;
+    }
+
+    .success-text{
+      margin:0;
+      color:var(--sub);
+      font-size:15px;
+      line-height:1.45;
+    }
+
+    .success-code{
+      margin:16px 0 0;
+      padding:14px;
+      border-radius:18px;
+      background:var(--accent-soft);
+      color:#111;
+      font-size:26px;
+      font-weight:800;
+      word-break:break-word;
+      border:1px solid #e4c4c4;
+    }
+
+    .success-actions{
+      margin-top:18px;
+      display:flex;
+      justify-content:center;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+      .form-grid{ grid-template-columns:1fr; }
+      .metrics{ grid-template-columns:1fr 1fr; }
+    }
+
+    @media (max-width: 640px){
+      .topbar{ flex-direction:column; align-items:flex-start; }
+      .toolbar{ width:100%; justify-content:stretch; }
+      .toolbar .btn{ flex:1; }
+      .metrics{ grid-template-columns:1fr; }
+      .code-item{ grid-template-columns:1fr; }
+      .code-actions{ justify-content:flex-start; }
+    }
+  
+
+    body.admin-locked{
+      overflow:hidden;
+    }
+
+    body.admin-locked .wrap{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+      transform:translateY(10px);
+    }
+
+    .admin-gate{
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:24px 16px;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,.08), transparent 35%),
+        linear-gradient(180deg, #5a0000 0%, #600000 55%, #430000 100%);
+      overflow:hidden;
+    }
+
+    body.admin-locked .admin-gate{
+      display:flex;
+    }
+
+    .admin-gate::before,
+    .admin-gate::after{
+      content:'';
+      position:absolute;
+      border-radius:50%;
+      background:rgba(255,255,255,.05);
+      filter:blur(2px);
+      animation:gateFloat 8s ease-in-out infinite;
+    }
+
+    .admin-gate::before{
+      width:260px;
+      height:260px;
+      top:-70px;
+      right:-50px;
+    }
+
+    .admin-gate::after{
+      width:220px;
+      height:220px;
+      bottom:-80px;
+      left:-40px;
+      animation-delay:1.6s;
+    }
+
+    .gate-card{
+      position:relative;
+      width:min(100%, 430px);
+      background:rgba(255,255,255,.96);
+      color:#111;
+      border-radius:28px;
+      box-shadow:0 20px 50px rgba(0,0,0,.28);
+      padding:26px 22px 22px;
+      text-align:center;
+      animation:gateEnter .45s ease;
+    }
+
+    .gate-logo-wrap{
+      width:100px;
+      height:100px;
+      margin:0 auto 16px;
+      border-radius:26px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, rgba(143,29,29,.16), rgba(143,29,29,.05));
+      border:1px solid rgba(143,29,29,.14);
+      animation:gatePulse 2.4s ease-in-out infinite;
+    }
+
+    .gate-logo-wrap img{
+      width:50px;
+      height:72px;
+      object-fit:contain;
+    }
+
+    .gate-title{
+      margin:0;
+      font-size:30px;
+      line-height:1.05;
+      font-weight:900;
+      color:#111;
+    }
+
+    .gate-sub{
+      margin:10px 0 18px;
+      color:#6a6a6a;
+      font-size:15px;
+      line-height:1.45;
+    }
+
+    .gate-field{
+      text-align:left;
+      margin-bottom:14px;
+    }
+
+    .gate-field label{
+      display:block;
+      margin:0 0 8px;
+      font-size:14px;
+      font-weight:800;
+      color:#111;
+    }
+
+    .gate-field input{
+      width:100%;
+      padding:16px 16px;
+      border:1px solid rgba(143,29,29,.5);
+      border-radius:16px;
+      font-size:17px;
+      outline:none;
+      transition:.2s ease;
+    }
+
+    .gate-field input:focus{
+      box-shadow:0 0 0 4px rgba(143,29,29,.12);
+      border-color:var(--accent);
+    }
+
+    .gate-btn{
+      width:100%;
+      padding:16px 18px;
+      border:none;
+      border-radius:18px;
+      background:#111;
+      color:#fff;
+      font-size:18px;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    .gate-error{
+      min-height:22px;
+      margin:12px 0 0;
+      color:#a41f1f;
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .gate-note{
+      margin:14px 0 0;
+      font-size:12px;
+      color:#7b7b7b;
+      line-height:1.45;
+    }
+
+    @keyframes gateEnter{
+      from{ opacity:0; transform:translateY(16px) scale(.98); }
+      to{ opacity:1; transform:translateY(0) scale(1); }
+    }
+
+    @keyframes gatePulse{
+      0%,100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(143,29,29,.18); }
+      50%{ transform:scale(1.03); box-shadow:0 0 0 14px rgba(143,29,29,0); }
+    }
+
+    @keyframes gateFloat{
+      0%,100%{ transform:translateY(0) translateX(0); }
+      50%{ transform:translateY(18px) translateX(-10px); }
+    }
+
+
+    .copy-toast{
+      position:fixed;
+      left:50%;
+      bottom:24px;
+      transform:translateX(-50%) translateY(14px);
+      background:#111;
+      color:#fff;
+      padding:12px 18px;
+      border-radius:999px;
+      font-size:14px;
+      font-weight:800;
+      box-shadow:0 12px 30px rgba(0,0,0,.22);
+      opacity:0;
+      pointer-events:none;
+      transition:.22s ease;
+      z-index:1200;
+    }
+
+    .copy-toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
+
+
+    .action-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:flex-end;
+      width:100%;
+    }
+
+    .code-chip-btn{
+      border:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+      background:#fff;
+      color:#111;
+      border:1px solid #d9d9d9;
+      transition:transform .14s ease, box-shadow .18s ease, opacity .18s ease;
+      -webkit-tap-highlight-color:transparent;
+      outline:none;
+    }
+
+    .code-chip-btn:focus,
+    .copyable-btn:focus,
+    .client-name-btn:focus,
+    .btn:focus,
+    .mini-btn:focus,
+    .gate-btn:focus,
+    button:focus,
+    .code-menu button:focus,
+    .copyable-btn:focus-visible,
+    .client-name-btn:focus-visible,
+    .btn:focus-visible,
+    .mini-btn:focus-visible,
+    .gate-btn:focus-visible,
+    button:focus-visible,
+    .code-menu button:focus-visible{
+      outline:none!important;
+      box-shadow:none!important;
+    }
+
+    button,
+    .btn,
+    .mini-btn,
+    .code-chip-btn,
+    .copyable-btn,
+    .client-name-btn,
+    .gate-btn{
+      -webkit-tap-highlight-color:transparent;
+      tap-highlight-color:transparent;
+      outline:none;
+    }
+
+    .code-chip-btn:active,
+    .copyable-btn:active,
+    .client-name-btn:active,
+    .btn:active,
+    .mini-btn:active{
+      transform:scale(.97);
+    }
+
+    .code-chip-btn:hover,
+    .copyable-btn:hover,
+    .client-name-btn:hover,
+    .btn:hover,
+    .mini-btn:hover{
+      box-shadow:0 10px 20px rgba(0,0,0,.08);
+    }
+
+    .copyable-btn{
+      border:none;
+      border-radius:999px;
+      padding:9px 13px;
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+      background:#fff;
+      color:#111;
+      border:1px solid #d9d9d9;
+      transition:transform .14s ease, box-shadow .18s ease, opacity .18s ease;
+      -webkit-tap-highlight-color:transparent;
+      outline:none;
+    }
+
+    .clients-card-hidden{ display:none; }
+
+    .code-header-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:nowrap;
+      margin-bottom:6px;
+      min-width:0;
+    }
+
+    .code-options-wrap{
+      position:relative;
+      display:inline-flex;
+      flex:0 0 auto;
+      white-space:nowrap;
+    }
+
+    .code-menu{
+      position:absolute;
+      right:0;
+      top:calc(100% + 8px);
+      width:min(92vw, 260px);
+      max-height:280px;
+      overflow:auto;
+      background:#fff;
+      border:1px solid #ececec;
+      border-radius:18px;
+      box-shadow:0 18px 40px rgba(0,0,0,.16);
+      padding:10px;
+      display:none;
+      z-index:30;
+    }
+
+    .code-menu.show{
+      display:block;
+      animation:menuPop .16s ease;
+    }
+
+    .code-menu .mini-btn,
+    .code-menu .code-chip-btn{
+      width:100%;
+      justify-content:center;
+      text-align:center;
+      margin:0 0 8px 0;
+      display:flex;
+      align-items:center;
+      border-radius:14px;
+    }
+
+    .code-menu .mini-btn:last-child,
+    .code-menu .code-chip-btn:last-child{
+      margin-bottom:0;
+    }
+
+    @keyframes menuPop{
+      from{ opacity:0; transform:translateY(-6px) scale(.98); }
+      to{ opacity:1; transform:translateY(0) scale(1); }
+    }
+
+    /* ===== MODAL DE CARGA ===== */
+    .loading-modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:20px; z-index:10000; }
+    .loading-modal-overlay.show{ display:flex; }
+    .loading-modal{ width:min(92vw,360px); background:#fff; color:#111; border-radius:24px; box-shadow:0 25px 60px rgba(0,0,0,.28); padding:24px 20px; text-align:center; }
+    .loading-spinner{ width:54px; height:54px; margin:0 auto 14px; border-radius:999px; border:5px solid #f1dede; border-top-color:#8f1d1d; animation:adminSpin 1s linear infinite; }
+    .loading-title{ margin:0; font-size:22px; font-weight:800; }
+    .loading-text{ margin:10px 0 0; color:#666; font-size:15px; }
+    @keyframes adminSpin{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+
+  </style>
+</head>
+<body class="admin-locked">
+
+  <!-- ===== PUERTA DE ACCESO MAESTRO DEL PANEL ADMIN ===== -->
+  <div id="adminGate" class="admin-gate">
+    <div class="gate-card">
+      <div class="gate-logo-wrap">
+        <img src="isotipo red.png" alt="Santeon">
+      </div>
+      <h2 class="gate-title">SANTEON ROOFTOP</h2>
+      <p class="gate-sub">Ingresa la contraseña para visualizar el panel administrativo SANTEON.</p>
+      <div class="gate-field">
+        <input id="adminMasterCode" type="password" placeholder="Ingresa tu código de acceso" autocomplete="off">
+      </div>
+      <button class="gate-btn" onclick="submitAdminAccess()">Ingresar</button>
+      <div id="adminGateError" class="gate-error"></div>
+      <p class="gate-note">Acceso restringido.</p>
+    </div>
+  </div>
+
+  <!-- ===== CONTENIDO PRINCIPAL DEL PANEL ADMIN ===== -->
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <img src="isotipo red.png" alt="Santeon" class="logo">
+        <div class="brand-text">
+          <h1 class="brand-title">Panel Administrativo SANTEON</h1>
+                  </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-soft" onclick="refreshAdminPage()">Actualizar clientes</button>
+        <button class="btn btn-light" onclick="closeAdminSession()">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <!-- ===== BLOQUE DE GENERACIÓN DE CÓDIGOS ===== -->
+    <div class="grid">
+      <div class="card">
+        <h2 class="section-title">Generar código de acceso</h2>
+        
+        <div class="form-grid">
+          <div class="field">
+            <label for="customCode">Código manual o automático</label>
+            <input id="customCode" type="text" placeholder="Déjalo vacío para automático o escribe uno manual">
+          </div>
+
+          <div class="field">
+            <label for="durationHours">Duración</label>
+            <select id="durationHours">
+              <option value="1">1 hora</option>
+              <option value="2">2 horas</option>
+              <option value="4">4 horas</option>
+              <option value="12">12 horas</option>
+              <option value="24" selected>24 horas</option>
+              <option value="48">48 horas</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="createAccessCode()">Generar</button>
+          </div>
+        </div>
+
+        <div id="generatedBox" class="generated-box">
+          <div>Último código generado:</div>
+          <div id="generatedCode" class="generated-code">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LISTA DE CÓDIGOS DE ACCESO ===== -->
+    <div class="card" style="margin-top:16px;">
+      <div class="codes-head">
+        <div>
+          <h2 class="section-title" style="margin-bottom:0;">Códigos de acceso</h2>
+        </div>
+      </div>
+
+      <div class="search" style="margin-bottom:14px;">
+        <input id="clientSearch" type="text" placeholder="Buscar por nombre, celular, DNI o código" oninput="renderCodes()">
+        <button class="btn btn-light" onclick="exportClientsCsv()">Exportar CSV</button>
+      </div>
+
+      <div id="codesList" class="list"></div>
+    </div>
+
+    
+    <!-- ===== MÉTRICAS DEL PANEL ADMIN ===== -->
+    <div class="card" style="margin-top:16px;">
+      <h2 class="section-title">Métricas</h2>
+      <p class="section-sub">Resumen general de códigos y clientes.</p>
+
+      <div class="metrics">
+        <div class="metric">
+          <p class="k">Códigos activos</p>
+          <p class="v" id="metricActiveCodes">0</p>
+          <p class="s">Vigentes ahora</p>
+        </div>
+
+        <div class="metric">
+          <p class="k">Códigos vencidos</p>
+          <p class="v" id="metricExpiredCodes">0</p>
+          <p class="s">Expirados o inactivos</p>
+        </div>
+
+        <div class="metric">
+          <p class="k">Clientes únicos</p>
+          <p class="v" id="metricUniqueClients">0</p>
+          <p class="s">Por DNI</p>
+        </div>
+
+        <div class="metric">
+          <p class="k">Registros totales</p>
+          <p class="v" id="metricTotalRows">0</p>
+          <p class="s">Filas registradas</p>
+        </div>
+
+        <div class="metric">
+          <p class="k">VIP</p>
+          <p class="v" id="metricVip">0</p>
+          <p class="s">Últimos registros</p>
+        </div>
+
+        <div class="metric">
+          <p class="k">GENERAL</p>
+          <p class="v" id="metricGeneral">0</p>
+          <p class="s">Últimos registros</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="clientsCard" class="card clients-card-hidden" style="margin-top:16px;">
+      <div class="clients-head">
+        <div>
+          <h2 class="section-title" style="margin-bottom:0;">Clientes registrados</h2>
+        </div>
+      </div>
+
+      <div class="search">
+        <input id="clientSearchHidden" type="text" placeholder="Buscar por DNI, nombre, celular, correo o código" oninput="renderClientsTable()">
+      </div>
+
+      <div id="clientsContainer" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div style="display:flex; justify-content:center;">
+        <button class="btn btn-light" onclick="closeAdminSession()">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE CÓDIGO GENERADO ===== -->
+  <div id="successModal" class="success-modal-overlay">
+    <div class="success-modal">
+      <div class="success-chip">✓</div>
+      <h3 class="success-title">Código creado</h3>
+      <p class="success-text">El código de acceso fue generado correctamente.</p>
+      <div id="successCode" class="success-code">-</div>
+      <div class="success-actions">
+        <button class="btn btn-primary" onclick="copyGeneratedCode()">Copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE WHATSAPP ===== -->
+  <div id="waModal" class="success-modal-overlay">
+    <div class="success-modal">
+      <div class="success-chip">📲</div>
+      <h3 class="success-title">Enviar a WhatsApp</h3>
+      <p class="success-text">Selecciona qué información deseas compartir.</p>
+      <div id="waPhoneLabel" class="success-code" style="font-size:24px; margin-bottom:12px;">-</div>
+      <div class="success-actions" style="flex-direction:column; gap:12px;">
+        <button class="btn btn-primary" onclick="sendWhatsappOption('open')">Solo abrir WhatsApp</button>
+        <button class="btn btn-secondary" onclick="sendWhatsappOption('basic')">Enviar código</button>
+        <button class="btn btn-light" onclick="closeWhatsappModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE ACCESO INVÁLIDO ===== -->
+  <div id="invalidCodeModal" class="success-modal-overlay">
+    <div class="success-modal">
+      <div class="success-chip" style="background:#f5eaea; color:#a41f1f;">!</div>
+      <h3 class="success-title">Código no válido</h3>
+      <p class="success-text">Si no eres el gerente o administrador con un código de acceso no podrás ingresar.</p>
+      <div class="success-actions">
+        <button class="btn btn-primary" onclick="closeInvalidCodeModal()">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE OPCIONES DEL CLIENTE ===== -->
+  <div id="clientOptionsModal" class="success-modal-overlay">
+    <div class="success-modal">
+      <div class="success-chip" style="background:#f2f2f2; color:#111;">⋯</div>
+      <h3 class="success-title">Opciones del cliente</h3>
+      <p id="clientOptionsText" class="success-text">Selecciona una opción.</p>
+      <div class="success-actions" style="flex-direction:column; gap:12px;">
+        <button class="btn btn-primary" onclick="copyCurrentClientName()">Copiar</button>
+        <button class="btn btn-light" onclick="deleteCurrentClientFromModal()">Eliminar</button>
+        <button class="btn btn-light" onclick="closeClientOptionsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE CONFIRMACIÓN VISUAL PARA ELIMINAR CÓDIGO ===== -->
+  <div id="adminConfirmModal" class="success-modal-overlay">
+    <div class="success-modal">
+      <div class="success-chip" style="background:#f5eaea; color:#8f1d1d;">!</div>
+      <h3 id="adminConfirmTitle" class="success-title">Confirmar acción</h3>
+      <p id="adminConfirmText" class="success-text">¿Deseas continuar con esta acción?</p>
+      <div class="success-actions" style="gap:12px;">
+        <button class="btn btn-light" onclick="closeAdminConfirmModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="acceptAdminConfirmModal()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE CARGA ===== -->
+  <div id="adminLoadingModal" class="loading-modal-overlay">
+    <div class="loading-modal">
+      <div class="loading-spinner"></div>
+      <h3 id="adminLoadingTitle" class="loading-title">Procesando...</h3>
+      <p id="adminLoadingText" class="loading-text">Espera un momento.</p>
+    </div>
+  </div>
+
+  <div id="adminNoticeModal" class="success-modal-overlay">
+    <div class="success-modal">
+      <div class="success-chip" style="background:#f5eaea; color:#a41f1f;">!</div>
+      <h3 id="adminNoticeTitle" class="success-title">Aviso</h3>
+      <p id="adminNoticeText" class="success-text">Revisa la información.</p>
+      <div class="success-actions">
+        <button class="btn btn-primary" onclick="closeAdminNoticeModal()">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="copyToast" class="copy-toast">Código copiado</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+
+  <script>
+    /* ===== CONFIGURACIÓN GENERAL DEL PANEL ADMIN ===== */
+    var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzVuHdbIDexyVgylHoLXRdLTz0CM1GuoHLsYuoNkiR9-Zz6-HIUWHrpe8594cHNK2IJkw/exec';
+    /* ===== CÓDIGOS MAESTROS DEL PANEL ADMIN =====
+       Aquí puedes cambiar, agregar o quitar los códigos maestros autorizados. */
+    var MASTER_ACCESS_CODES = ['Santeon2026', 'JLDG'];
+    var MASTER_ACCESS_SESSION_KEY = 'santeon_admin_master_access_ok';
+
+
+
+    /* ===== ESTADO GENERAL DEL PANEL ===== */
+    var dashboard = { codes: [], clients: [] };
+    var clientsData = [];
+
+    /* ===== UTILIDADES GENERALES ===== */
+    function safeUpper(text) {
+      return String(text || '').trim().toUpperCase();
+    }
+
+    function normalizeMasterCode(value) {
+      return String(value || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[\s._-]+/g, '');
+    }
+
+    function isMasterCodeValid(value) {
+      var normalized = normalizeMasterCode(value);
+      return MASTER_ACCESS_CODES.some(function(code) {
+        return normalizeMasterCode(code) === normalized;
+      });
+    }
+
+    /* ===== CONTROL DE ACCESO MAESTRO ===== */
+    function unlockAdminPanel() {
+      try {
+        sessionStorage.setItem(MASTER_ACCESS_SESSION_KEY, '1');
+      } catch (e) {}
+      document.body.classList.remove('admin-locked');
+      hideInvalidCodeModal();
+      var errorBox = document.getElementById('adminGateError');
+      var input = document.getElementById('adminMasterCode');
+      if (errorBox) errorBox.textContent = '';
+      if (input) input.value = '';
+      initAdminAccess();
+    }
+
+    function submitAdminAccess() {
+      var input = document.getElementById('adminMasterCode');
+      var errorBox = document.getElementById('adminGateError');
+      var value = input ? input.value : '';
+
+      if (isMasterCodeValid(value)) {
+        unlockAdminPanel();
+        return;
+      }
+
+      if (errorBox) errorBox.textContent = '';
+      openInvalidCodeModal();
+    }
+
+    function closeAdminSession() {
+      try {
+        sessionStorage.removeItem(MASTER_ACCESS_SESSION_KEY);
+      } catch (e) {}
+
+      closeWhatsappModal();
+      closeSuccessModal();
+      hideInvalidCodeModal();
+      document.body.classList.add('admin-locked');
+
+      var errorBox = document.getElementById('adminGateError');
+      var input = document.getElementById('adminMasterCode');
+
+      if (errorBox) errorBox.textContent = '';
+      if (input) {
+        input.value = '';
+        setTimeout(function() {
+          input.focus();
+        }, 120);
+      }
+    }
+
+    function initAdminAccess() {
+      var hasSession = false;
+      try {
+        hasSession = sessionStorage.getItem(MASTER_ACCESS_SESSION_KEY) === '1';
+      } catch (e) {}
+
+      if (hasSession) {
+        document.body.classList.remove('admin-locked');
+        loadDashboard();
+        return;
+      }
+
+      document.body.classList.add('admin-locked');
+      setTimeout(function() {
+        var input = document.getElementById('adminMasterCode');
+        if (!input) return;
+        input.focus();
+        input.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            submitAdminAccess();
+          }
+        }, { once:false });
+      }, 120);
+    }
+
+    /* ===== CONEXIÓN CON APPS SCRIPT ===== */
+    function jsonpRequest(params) {
+      return new Promise(function(resolve, reject) {
+        var callbackName = 'jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        params.callback = callbackName;
+        params._ts = Date.now();
+
+        var query = new URLSearchParams(params).toString();
+        var script = document.createElement('script');
+
+        window[callbackName] = function(data) {
+          resolve(data);
+          cleanup();
+        };
+
+        script.onerror = function() {
+          reject(new Error('Error en JSONP'));
+          cleanup();
+        };
+
+        function cleanup() {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+        }
+
+        script.src = APP_SCRIPT_URL + '?' + query;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function writeRequest(params) {
+      return await jsonpRequest(params);
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '-';
+      var d = new Date(value);
+      if (isNaN(d.getTime())) return value;
+      return d.toLocaleString('es-PE');
+    }
+
+    function cleanClientText(value) {
+      if (Array.isArray(value)) value = value.join(' ');
+      return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    }
+
+    function normalizeClientKey(value) {
+      return String(value || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function isUsableClientName(value) {
+      var text = cleanClientText(value);
+      if (!text) return false;
+      var normalized = text.toLowerCase();
+      if (
+        text === '-' ||
+        text === '—' ||
+        normalized === 'null' ||
+        normalized === 'undefined' ||
+        normalized === 'n/a' ||
+        normalized === 'na' ||
+        normalized === 'sin nombre'
+      ) {
+        return false;
+      }
+      if (/^\d+$/.test(text)) return false;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text)) return false;
+      if (/^[0-9a-f-]{24,}$/i.test(text)) return false;
+      return true;
+    }
+
+    function isRegisteredClient(item) {
+      if (!item || typeof item !== 'object') return false;
+      var hasRealName = isUsableClientName(item.nombre);
+      var hasClientData = !!(
+        cleanClientText(item.celular) ||
+        cleanClientText(item.correo) ||
+        cleanClientText(item.cumpleanos) ||
+        cleanClientText(item.tipo)
+      );
+      return hasRealName && hasClientData;
+    }
+
+    function getClientNameValue(item) {
+      if (!item || typeof item !== 'object') return '';
+
+      var directKeys = [
+        'nombre', 'nombre_completo', 'nombre completo', 'nombreCompleto',
+        'fullName', 'full_name', 'fullname', 'name',
+        'nombres', 'nombres_apellidos', 'nombres y apellidos',
+        'apellidos_nombres', 'apellido_nombre',
+        'cliente', 'cliente_nombre', 'cliente nombre',
+        'invitado', 'guest_name', 'usuario_nombre', 'nombre_cliente',
+        'clienteNombre', 'datos_nombre', 'persona_nombre',
+        'Nombre', 'NOMBRE', 'Nombres', 'NOMBRES', 'Nombre completo', 'NOMBRE COMPLETO'
+      ];
+
+      for (var i = 0; i < directKeys.length; i++) {
+        var directValue = cleanClientText(item[directKeys[i]]);
+        if (isUsableClientName(directValue)) return directValue;
+      }
+
+      var keys = Object.keys(item);
+      for (var j = 0; j < keys.length; j++) {
+        var key = keys[j];
+        var normalizedKey = normalizeClientKey(key);
+        if (
+          normalizedKey.indexOf('nombre') !== -1 ||
+          normalizedKey.indexOf('nombres') !== -1 ||
+          normalizedKey.indexOf('fullname') !== -1 ||
+          normalizedKey.indexOf('guestname') !== -1 ||
+          normalizedKey.indexOf('clientenombre') !== -1
+        ) {
+          var value = cleanClientText(item[key]);
+          if (isUsableClientName(value)) return value;
+        }
+      }
+
+      for (var k = 0; k < keys.length; k++) {
+        var freeKey = keys[k];
+        var freeNormalizedKey = normalizeClientKey(freeKey);
+        if (
+          freeNormalizedKey.indexOf('dni') !== -1 ||
+          freeNormalizedKey.indexOf('doc') !== -1 ||
+          freeNormalizedKey.indexOf('cel') !== -1 ||
+          freeNormalizedKey.indexOf('phone') !== -1 ||
+          freeNormalizedKey.indexOf('tel') !== -1 ||
+          freeNormalizedKey.indexOf('correo') !== -1 ||
+          freeNormalizedKey.indexOf('mail') !== -1 ||
+          freeNormalizedKey.indexOf('tipo') !== -1 ||
+          freeNormalizedKey.indexOf('promotor') !== -1 ||
+          freeNormalizedKey.indexOf('token') !== -1 ||
+          freeNormalizedKey.indexOf('codigo') !== -1 ||
+          freeNormalizedKey.indexOf('evento') !== -1 ||
+          freeNormalizedKey.indexOf('emitido') !== -1 ||
+          freeNormalizedKey.indexOf('valido') !== -1 ||
+          freeNormalizedKey.indexOf('fecha') !== -1 ||
+          freeNormalizedKey.indexOf('hora') !== -1 ||
+          freeNormalizedKey.indexOf('qr') !== -1 ||
+          freeNormalizedKey === 'id'
+        ) {
+          continue;
+        }
+
+        var freeValue = cleanClientText(item[freeKey]);
+        if (isUsableClientName(freeValue)) return freeValue;
+      }
+
+      return '';
+    }
+
+    function normalizeClient(item) {
+      return {
+        dni: cleanClientText(item.dni),
+        nombre: getClientNameValue(item),
+        celular: cleanClientText(item.celular || item.phone || item.telefono || item.cel || item['Celular'] || item['CELULAR']),
+        correo: cleanClientText(item.correo || item.email || item['Correo'] || item['CORREO']),
+        cumpleanos: cleanClientText(item.cumpleanos),
+        tipo: cleanClientText(item.tipo),
+        promotor: cleanClientText(item.promotor),
+        token: cleanClientText(item.token),
+        codigo_visible: cleanClientText(item.codigo_visible),
+        evento_codigo: cleanClientText(item.evento_codigo),
+        emitido: cleanClientText(item.emitido),
+        valido_hasta: cleanClientText(item.valido_hasta),
+        valido_hasta_iso: cleanClientText(item.valido_hasta_iso)
+      };
+    }
+
+    function statusOf(code) {
+      if (code.enabled === false) return { cls: 'disabled', txt: 'Desactivado' };
+      var exp = code.expiresAt ? new Date(code.expiresAt) : null;
+      if (exp && exp.getTime() <= Date.now()) return { cls: 'expired', txt: 'Vencido' };
+      return { cls: 'active', txt: 'Activo' };
+    }
+
+    /* ===== MODALES Y MENSAJES VISUALES ===== */
+    function showGeneratedCode(code) {
+      if (!code) return;
+      document.getElementById('generatedCode').textContent = code;
+      document.getElementById('generatedBox').classList.add('show');
+    }
+
+    function openSuccessModal(code) {
+      document.getElementById('successCode').textContent = code || '-';
+      document.getElementById('successModal').classList.add('show');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.remove('show');
+    }
+
+    function openInvalidCodeModal() {
+      var modal = document.getElementById('invalidCodeModal');
+      if (modal) modal.classList.add('show');
+    }
+
+    function hideInvalidCodeModal() {
+      var modal = document.getElementById('invalidCodeModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    function closeInvalidCodeModal() {
+      var input = document.getElementById('adminMasterCode');
+      hideInvalidCodeModal();
+      if (input) {
+        setTimeout(function() {
+          input.focus();
+          input.select();
+        }, 120);
+      }
+    }
+
+    /* ===== MODAL VISUAL DE CONFIRMACIÓN ===== */
+    var adminConfirmAction = null;
+
+    function openAdminConfirmModal(title, text, onAccept) {
+      var modal = document.getElementById('adminConfirmModal');
+      var titleEl = document.getElementById('adminConfirmTitle');
+      var textEl = document.getElementById('adminConfirmText');
+      adminConfirmAction = typeof onAccept === 'function' ? onAccept : null;
+      if (titleEl) titleEl.textContent = title || 'Confirmar acción';
+      if (textEl) textEl.textContent = text || '¿Deseas continuar con esta acción?';
+      if (modal) modal.classList.add('show');
+    }
+
+    function closeAdminConfirmModal() {
+      adminConfirmAction = null;
+      var modal = document.getElementById('adminConfirmModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    async function acceptAdminConfirmModal() {
+      var action = adminConfirmAction;
+      closeAdminConfirmModal();
+      if (typeof action === 'function') {
+        await action();
+      }
+    }
+    function showAdminLoading(title, text) {
+      var modal = document.getElementById('adminLoadingModal');
+      var titleEl = document.getElementById('adminLoadingTitle');
+      var textEl = document.getElementById('adminLoadingText');
+      if (titleEl) titleEl.textContent = title || 'Procesando...';
+      if (textEl) textEl.textContent = text || 'Espera un momento.';
+      if (modal) modal.classList.add('show');
+    }
+
+    function hideAdminLoading() {
+      var modal = document.getElementById('adminLoadingModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    function openAdminNoticeModal(title, text) {
+      var modal = document.getElementById('adminNoticeModal');
+      var titleEl = document.getElementById('adminNoticeTitle');
+      var textEl = document.getElementById('adminNoticeText');
+      if (titleEl) titleEl.textContent = title || 'Aviso';
+      if (textEl) textEl.textContent = text || 'Revisa la información.';
+      if (modal) modal.classList.add('show');
+    }
+
+    function closeAdminNoticeModal() {
+      var modal = document.getElementById('adminNoticeModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    function copyTextValue(text, successMessage) {
+      var value = String(text || '');
+      return new Promise(function(resolve, reject) {
+        if (!value) { resolve(); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(function() {
+            showCopyToast(successMessage || 'Copiado');
+            resolve();
+          }).catch(function() {
+            try { fallbackCopyRaw(value, successMessage || 'Copiado'); resolve(); } catch (err) { reject(err); }
+          });
+        } else {
+          try { fallbackCopyRaw(value, successMessage || 'Copiado'); resolve(); } catch (err) { reject(err); }
+        }
+      });
+    }
+
+    function fallbackCopyRaw(text, successMessage) {
+      var ta = document.createElement('textarea');
+      ta.value = String(text || '');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showCopyToast(successMessage || 'Copiado');
+    }
+
+    function copyClientName(name) { return copyTextValue(name, 'Nombre copiado'); }
+    function copyClientDocument(doc) { return copyTextValue(doc, 'Documento copiado'); }
+    function copyClientEmail(email) { return copyTextValue(email, 'Correo copiado'); }
+
+    async function downloadQrForClient(client) {
+      if (!client || !client.token) {
+        alert('Este cliente todavía no tiene QR generado.');
+        return;
+      }
+      try {
+        showAdminLoading('Descargando tu QR', 'Descargando tu QR...');
+        var file = await createTicketImageFile(client);
+        var url = URL.createObjectURL(file);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = file.name || 'SANTEON-QR.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        setTimeout(function(){ hideAdminLoading(); showCopyToast('QR descargado'); }, 500);
+      } catch (error) {
+        console.log(error);
+        hideAdminLoading();
+        alert('No se pudo descargar el QR.');
+      }
+    }
+
+    function downloadQrByCode(codeValue) {
+      var client = getClientByAccessCode(codeValue);
+      if (!client) {
+        alert('Este código todavía no tiene un QR generado.');
+        return;
+      }
+      downloadQrForClient(client);
+    }
+
+    function copyGeneratedCode() {
+      var codeEl = document.getElementById('successCode');
+      var code = codeEl.textContent || '';
+      if (!code) {
+        closeSuccessModal();
+        return;
+      }
+      copyCode(code, true).then(function() {
+        codeEl.classList.add('copied-flash');
+        showCopyToast('Código copiado');
+        setTimeout(function() {
+          codeEl.classList.remove('copied-flash');
+          closeSuccessModal();
+        }, 320);
+      }).catch(function() {
+        closeSuccessModal();
+      });
+    }
+
+
+    function closeAllCodeMenus() {
+      document.querySelectorAll('.code-menu.show').forEach(function(menu) {
+        menu.classList.remove('show');
+      });
+    }
+
+    function closeCodeMenu(menuId) {
+      var menu = document.getElementById(menuId);
+      if (menu) menu.classList.remove('show');
+    }
+
+    function toggleCodeMenu(menuId, ev) {
+      if (ev) ev.stopPropagation();
+      var menu = document.getElementById(menuId);
+      if (!menu) return;
+      var willOpen = !menu.classList.contains('show');
+      closeAllCodeMenus();
+      if (willOpen) menu.classList.add('show');
+    }
+
+    async function refreshAdminPage() {
+      await loadDashboard();
+    }
+
+    var currentWhatsappClient = null;
+    var currentClientOption = { client:null, codeId:'', codeValue:'' };
+
+    /* ===== OPCIONES DEL CLIENTE Y ACCIONES RÁPIDAS ===== */
+    function openWhatsappModalByCode(codeValue) {
+      var client = getClientByAccessCode(codeValue);
+      if (!client || !client.celular) {
+        alert('Este registro no tiene celular.');
+        return;
+      }
+      currentWhatsappClient = client;
+      document.getElementById('waPhoneLabel').textContent = currentWhatsappClient.celular;
+      document.getElementById('waModal').classList.add('show');
+    }
+
+    function openClientOptionsModal(codeId, codeValue) {
+      var client = getClientByAccessCode(codeValue);
+      if (!client || !client.nombre) {
+        alert('Este código todavía no tiene cliente vinculado.');
+        return;
+      }
+      currentClientOption = { client: client, codeId: codeId || '', codeValue: codeValue || '' };
+      var text = document.getElementById('clientOptionsText');
+      if (text) text.textContent = client.nombre;
+      var modal = document.getElementById('clientOptionsModal');
+      if (modal) modal.classList.add('show');
+    }
+
+    function closeClientOptionsModal() {
+      var modal = document.getElementById('clientOptionsModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    function copyCurrentClientName() {
+      if (!currentClientOption.client) return;
+      copyClientName(currentClientOption.client.nombre || '');
+      closeClientOptionsModal();
+    }
+
+    async function deactivateCurrentClientCode() {
+      if (!currentClientOption.codeId) {
+        closeClientOptionsModal();
+        return;
+      }
+      closeClientOptionsModal();
+      await toggleCodeEnabled(currentClientOption.codeId, false);
+    }
+
+    async function deleteClientByData(client) {
+      if (!client) return;
+      var clientName = client.nombre || 'este cliente';
+      if (!confirm('¿Eliminar a ' + clientName + ' de la hoja de clientes?')) {
+        return;
+      }
+      try {
+        var data = await writeRequest({
+          action: 'admin_delete_client',
+          dni: client.dni || '',
+          evento_codigo: client.evento_codigo || '',
+          token: client.token || '',
+          emitido: client.emitido || '',
+          correo: client.correo || ''
+        });
+        if (!data || !data.ok) {
+          alert((data && data.message) || 'No se pudo eliminar el cliente.');
+          return;
+        }
+        showCopyToast('Cliente eliminado');
+        await loadDashboard();
+      } catch (e) {
+        alert('No se pudo eliminar el cliente.');
+      }
+    }
+
+    async function deleteCurrentClientFromModal() {
+      if (!currentClientOption.codeId) {
+        closeClientOptionsModal();
+        return;
+      }
+      var deleteCodeId = currentClientOption.codeId;
+      var deleteCodeValue = currentClientOption.codeValue || 'este código';
+      closeClientOptionsModal();
+      openAdminConfirmModal(
+        'Eliminar código de acceso',
+        '¿Eliminar el código ' + deleteCodeValue + '? Ya no podrá volver a usarse.',
+        async function(){
+          await deleteCode(deleteCodeId);
+        }
+      );
+    }
+
+    function openWhatsappModal(index) {
+      currentWhatsappClient = clientsData[index] || null;
+      if (!currentWhatsappClient || !currentWhatsappClient.celular) {
+        alert('Este registro no tiene celular.');
+        return;
+      }
+      document.getElementById('waPhoneLabel').textContent = currentWhatsappClient.celular;
+      document.getElementById('waModal').classList.add('show');
+    }
+
+    function closeWhatsappModal() {
+      document.getElementById('waModal').classList.remove('show');
+    }
+
+    function whatsappDigits(phone) {
+      var digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length === 9) return '51' + digits;
+      if (digits.length === 11 && digits.indexOf('51') === 0) return digits;
+      return digits;
+    }
+
+    function getCodeInfoByEventCode(eventCode) {
+      var code = safeUpper(eventCode);
+      if (!code) return null;
+      for (var i = 0; i < dashboard.codes.length; i++) {
+        if (safeUpper(dashboard.codes[i].code) === code) return dashboard.codes[i];
+      }
+      return null;
+    }
+
+    function getDurationLabelForClient(client) {
+      var start = null;
+      var end = null;
+      var codeInfo = getCodeInfoByEventCode(client && client.evento_codigo);
+
+      if (codeInfo) {
+        start = codeInfo.createdAt ? new Date(codeInfo.createdAt) : null;
+        end = codeInfo.expiresAt ? new Date(codeInfo.expiresAt) : null;
+      }
+
+      if ((!start || isNaN(start.getTime())) && client && client.emitido) {
+        start = new Date(client.emitido);
+      }
+      if ((!end || isNaN(end.getTime())) && client && client.valido_hasta_iso) {
+        end = new Date(client.valido_hasta_iso);
+      }
+
+      if (!start || !end || isNaN(start.getTime()) || isNaN(end.getTime())) return '-';
+
+      var hours = Math.round((end.getTime() - start.getTime()) / 3600000);
+      if (hours <= 0) return '-';
+      return hours === 1 ? '1 hora' : hours + ' horas';
+    }
+
+    function buildWhatsappCodeMessage(client) {
+      var tipo = client && client.tipo ? client.tipo : 'VIP';
+      return [
+        'Hola, te comparto tu registro *SANTEON:*',
+        '',
+        '👤NOMBRE: ' + (client.nombre || '-'),
+        '🔐 CÓDIGO: ' + (client.evento_codigo || '-'),
+        '⏰ DURACIÓN: ' + getDurationLabelForClient(client),
+        '💎 TIPO: *' + tipo + '*',
+        '🚻 PROMOTOR: ' + (client.promotor || '-')
+      ].join('\n');
+    }
+
+    function getQrImageUrl(client) {
+      var token = client && client.token ? client.token : '';
+      return 'https://api.qrserver.com/v1/create-qr-code/?size=800x800&data=' + encodeURIComponent(token);
+    }
+
+    async 
+    function waitForExportImages(container) {
+      var images = container.querySelectorAll('img');
+      var pending = [];
+      for (var i = 0; i < images.length; i++) {
+        (function(img) {
+          if (img.complete && img.naturalWidth > 0) return;
+          pending.push(new Promise(function(resolve) {
+            img.onload = resolve;
+            img.onerror = resolve;
+            setTimeout(resolve, 2200);
+          }));
+        })(images[i]);
+      }
+      return Promise.all(pending);
+    }
+
+
+function createTicketImageFile(client) {
+      var host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '-99999px';
+      host.style.top = '0';
+      host.style.margin = '0';
+      host.style.padding = '0';
+      host.style.width = '430px';
+      host.style.maxWidth = '430px';
+      host.style.background = '#eeeeee';
+      host.style.boxSizing = 'border-box';
+      host.style.zIndex = '-1';
+      host.style.pointerEvents = 'none';
+
+      var wrap = document.createElement('div');
+      wrap.className = 'ticket-wrap ticket-download-capture';
+      wrap.style.background = '#eeeeee';
+      wrap.style.color = '#111';
+      wrap.style.padding = '20px 0 0';
+      wrap.style.minHeight = 'auto';
+      wrap.style.textAlign = 'center';
+      wrap.style.width = '430px';
+      wrap.style.maxWidth = '430px';
+      wrap.style.fontFamily = 'Arial, sans-serif';
+      wrap.style.boxSizing = 'border-box';
+
+      var ticketPaper = document.createElement('div');
+      ticketPaper.style.background = '#eeeeee';
+      ticketPaper.style.color = '#111';
+      ticketPaper.style.padding = '10px 10px 16px';
+      ticketPaper.style.boxSizing = 'border-box';
+      ticketPaper.style.width = '100%';
+      ticketPaper.style.textAlign = 'center';
+      ticketPaper.style.overflow = 'visible';
+
+      ticketPaper.innerHTML = '' +
+        '<img crossorigin="anonymous" referrerpolicy="no-referrer" src="tipografia.svg" style="width:calc(100% + 10px);max-width:none;margin:-30px 0 16px -10px;display:block;opacity:.97;filter:brightness(.58) contrast(1.1);">' +
+        '<img crossorigin="anonymous" referrerpolicy="no-referrer" src="' + getQrImageUrl(client) + '" style="width:260px;max-width:80%;display:block;margin:0 auto 18px;background:#fff;padding:6px;">' +
+        '<div style="font-size:24px;font-weight:500;margin:12px 0 8px;text-transform:uppercase;color:#111;">' + escapeHtml(client.nombre || '') + '</div>' +
+        '<div style="font-size:17px;margin:6px 0;color:#333;">Código: <b style="color:#111;">' + escapeHtml(client.codigo_visible || ('SANTEON - ' + (client.evento_codigo || ''))) + '</b></div>' +
+        '<div style="font-size:17px;margin:6px 0;color:#333;">Promotor: <b style="color:#111;">' + escapeHtml(client.promotor || '-') + '</b></div>' +
+        '<div style="font-size:17px;margin:6px 0;color:#333;">Tipo: <b style="color:#111;">' + escapeHtml(client.tipo || 'VIP') + '</b></div>' +
+        '<img crossorigin="anonymous" referrerpolicy="no-referrer" src="isotipo red.png" style="width:42px;max-width:14vw;margin:18px auto 12px;display:block;">';
+
+      wrap.appendChild(ticketPaper);
+      host.appendChild(wrap);
+      document.body.appendChild(host);
+
+      return waitForExportImages(wrap).then(function() {
+        var exportWidth = Math.ceil(wrap.scrollWidth || wrap.offsetWidth || ticketPaper.offsetWidth);
+        var exportHeight = Math.ceil(wrap.scrollHeight || wrap.offsetHeight || ticketPaper.offsetHeight);
+        var fileName = (client.codigo_visible || ('SANTEON - ' + (client.evento_codigo || 'SANTEON-QR')))
+          .replace(/[\/:*?"<>|]/g, '-') + '.jpg';
+
+        return htmlToImage.toJpeg(wrap, {
+          quality: 0.98,
+          pixelRatio: 2,
+          cacheBust: true,
+          backgroundColor: '#eeeeee',
+          width: exportWidth,
+          height: exportHeight,
+          canvasWidth: exportWidth * 2,
+          canvasHeight: exportHeight * 2,
+          style: {
+            background: '#eeeeee',
+            margin: '0',
+            transform: 'none'
+          }
+        }).then(function(dataUrl) {
+          if (!dataUrl || dataUrl.indexOf('data:image/jpeg') !== 0) {
+            throw new Error('No se pudo generar la imagen JPG');
+          }
+          return fetch(dataUrl).then(function(res) { return res.blob(); }).then(function(blob) {
+            return new File([blob], fileName, { type: 'image/jpeg' });
+          });
+        });
+      }).finally(function() {
+        if (host.parentNode) host.parentNode.removeChild(host);
+      });
+    }
+
+    function sendWhatsappOption(mode) {
+      if (!currentWhatsappClient) return;
+
+      var phone = whatsappDigits(currentWhatsappClient.celular);
+      if (!phone) {
+        alert('Número inválido.');
+        return;
+      }
+
+      if (mode === 'open') {
+        closeWhatsappModal();
+        window.open('https://wa.me/' + phone, '_blank');
+        return;
+      }
+
+      if (mode === 'basic') {
+        var msg = buildWhatsappCodeMessage(currentWhatsappClient);
+        closeWhatsappModal();
+        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+        return;
+      }
+
+      return;
+    }
+
+    async function shareQrToWhatsapp(client, phone) {
+      try {
+        var file = await createTicketImageFile(client);
+        var msg = buildWhatsappCodeMessage(client);
+        closeWhatsappModal();
+
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({
+            title: 'QR SANTEON',
+            text: msg,
+            files: [file]
+          });
+          return;
+        }
+
+        var qrUrl = getQrImageUrl(client);
+        var fallbackMsg = msg + '\n\n🖼️ QR: ' + qrUrl;
+        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(fallbackMsg), '_blank');
+      } catch (error) {
+        console.log(error);
+        var qrUrl = getQrImageUrl(client);
+        var msg = buildWhatsappCodeMessage(client) + '\n\n🖼️ QR: ' + qrUrl;
+        closeWhatsappModal();
+        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+      }
+    }
+
+    /* ===== ACCIONES SOBRE CÓDIGOS DE ACCESO ===== */
+    async function createAccessCode() {
+      var custom = String(document.getElementById('customCode').value || '').trim();
+      var hours = parseInt(document.getElementById('durationHours').value, 10) || 24;
+
+      try {
+        var data = await writeRequest({
+          action: 'admin_create_code',
+          code: custom,
+          hours: hours
+        });
+
+        if (!data || !data.ok) {
+          openAdminNoticeModal('No se pudo crear el código', (data && data.message) || 'No se pudo crear el código.');
+          return;
+        }
+
+        document.getElementById('customCode').value = '';
+        showGeneratedCode(data.code || '-');
+        openSuccessModal(data.code || '-');
+        await loadDashboard();
+      } catch (e) {
+        openAdminNoticeModal('No se pudo crear el código', 'No se pudo crear el código.');
+      }
+    }
+
+    async function toggleCodeEnabled(id, enabled) {
+      try {
+        var data = await writeRequest({
+          action: 'admin_toggle_code',
+          id: id,
+          enabled: enabled
+        });
+
+        if (!data || !data.ok) {
+          alert((data && data.message) || 'No se pudo actualizar el código.');
+          return;
+        }
+
+        showCopyToast(enabled ? 'Código activado' : 'Código desactivado');
+        await loadDashboard();
+      } catch (e) {
+        alert('No se pudo actualizar el código.');
+      }
+    }
+
+    async function deleteCode(id) {
+      try {
+        var data = await writeRequest({
+          action: 'admin_delete_code',
+          id: id
+        });
+
+        if (!data || !data.ok) {
+          openAdminNoticeModal('No se pudo eliminar el código', (data && data.message) || 'No se pudo eliminar el código.');
+          return;
+        }
+
+        showCopyToast('Código eliminado');
+        await loadDashboard();
+      } catch (e) {
+        openAdminNoticeModal('No se pudo eliminar el código', 'No se pudo eliminar el código.');
+      }
+    }
+
+    function cleanupExpiredCodes() {
+      loadDashboard();
+      alert('Los códigos vencidos ya se muestran como vencidos en la lista.');
+    }
+
+
+    function getClientByAccessCode(codeValue) {
+      var targetCode = safeUpper(codeValue);
+      if (!targetCode) return null;
+
+      var matchedClient = null;
+
+      clientsData.forEach(function(item) {
+        if (safeUpper(item.evento_codigo) !== targetCode) return;
+
+        if (!matchedClient) {
+          matchedClient = item;
+          return;
+        }
+
+        var currentTime = new Date(matchedClient.emitido || 0).getTime() || 0;
+        var newTime = new Date(item.emitido || 0).getTime() || 0;
+
+        if (newTime >= currentTime) {
+          matchedClient = item;
+        }
+      });
+
+      return matchedClient;
+    }
+
+    /* ===== RENDER DE TARJETAS DE CÓDIGOS ===== */
+    function renderCodes() {
+      var box = document.getElementById('codesList');
+      var codes = Array.isArray(dashboard.codes) ? dashboard.codes : [];
+      var q = safeUpper(document.getElementById('clientSearch') ? document.getElementById('clientSearch').value : '');
+
+      var filteredCodes = codes.filter(function(item) {
+        var linkedClient = getClientByAccessCode(item.code || '');
+        var hay = [
+          item.code,
+          linkedClient && linkedClient.nombre,
+          linkedClient && linkedClient.dni,
+          linkedClient && linkedClient.celular,
+          linkedClient && linkedClient.correo
+        ].join(' | ').toUpperCase();
+        return !q || hay.indexOf(q) !== -1;
+      });
+
+      if (filteredCodes.length === 0) {
+        box.innerHTML = '<div class="empty">Aún no hay códigos creados.</div>';
+        return;
+      }
+
+      box.innerHTML = filteredCodes.map(function(item, idx) {
+        var s = statusOf(item);
+        var linkedClient = getClientByAccessCode(item.code || '');
+        var clientDni = linkedClient && linkedClient.dni ? linkedClient.dni : '-';
+        var clientName = linkedClient && linkedClient.nombre ? linkedClient.nombre : 'Sin cliente';
+        var clientPhone = linkedClient && linkedClient.celular ? linkedClient.celular : '';
+        var menuId = 'codeMenu_' + idx;
+
+        var menuHtml = `
+          <div id="${menuId}" class="code-menu" onclick="event.stopPropagation()">
+            ${linkedClient && linkedClient.nombre
+              ? `<button class="code-chip-btn" onclick="openClientOptionsModal('${escapeJs(item.id || '')}','${escapeJs(item.code || '')}'); closeCodeMenu('${menuId}')">${escapeHtml(clientName)}</button>`
+              : '<button class="code-chip-btn" type="button" disabled>Sin cliente</button>'}
+            ${clientDni !== '-'
+              ? `<button class="mini-btn light" onclick="copyClientDocument('${escapeJs(clientDni)}'); closeCodeMenu('${menuId}')">${escapeHtml(clientDni)}</button>`
+              : '<button class="mini-btn light" type="button" disabled>DNI: -</button>'}
+            ${clientPhone
+              ? `<button class="mini-btn" onclick="openWhatsappModalByCode('${escapeJs(item.code || '')}'); closeCodeMenu('${menuId}')">${escapeHtml(clientPhone)}</button>`
+              : '<button class="mini-btn" type="button" disabled>Sin celular</button>'}
+            <button class="mini-btn" onclick="copyTextValue('${escapeJs(item.code || '')}','Código copiado'); closeCodeMenu('${menuId}')">Copiar código</button>
+          </div>
+        `;
+
+        return `
+          <div class="code-item">
+            <div class="code-main">
+              <div class="code-header-row">
+                <div class="code-value">${escapeHtml(item.code || '')}</div>
+                <div class="code-options-wrap">
+                  <button class="mini-btn light" onclick="toggleCodeMenu('${menuId}', event)">Más opciones</button>
+                  ${menuHtml}
+                </div>
+              </div>
+              <div class="code-meta">
+                Creado: ${escapeHtml(formatDateTime(item.createdAt))}<br>
+                Expira: ${escapeHtml(formatDateTime(item.expiresAt))}
+              </div>
+              <div class="status ${s.cls}">${s.txt}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadClients() {
+      await loadDashboard();
+    }
+
+    function getLatestUniqueClients(items) {
+      var map = new Map();
+
+      items.forEach(function(item) {
+        var key = item.dni || ('sin-dni-' + Math.random());
+        if (!map.has(key)) {
+          map.set(key, item);
+          return;
+        }
+
+        var current = map.get(key);
+        var currentTime = new Date(current.emitido || 0).getTime() || 0;
+        var newTime = new Date(item.emitido || 0).getTime() || 0;
+
+        if (newTime >= currentTime) {
+          map.set(key, item);
+        }
+      });
+
+      return Array.from(map.values());
+    }
+
+    function renderMetrics() {
+      var codes = Array.isArray(dashboard.codes) ? dashboard.codes : [];
+      var activeCodes = codes.filter(function(c) { return statusOf(c).cls === 'active'; }).length;
+      var expiredCodes = codes.length - activeCodes;
+
+      var uniqueClients = getLatestUniqueClients(clientsData);
+      var vip = uniqueClients.filter(function(item) {
+        return safeUpper(item.tipo) === 'VIP';
+      }).length;
+      var general = uniqueClients.filter(function(item) {
+        return safeUpper(item.tipo) === 'GENERAL';
+      }).length;
+
+      document.getElementById('metricActiveCodes').textContent = activeCodes;
+      document.getElementById('metricExpiredCodes').textContent = expiredCodes;
+      document.getElementById('metricUniqueClients').textContent = uniqueClients.length;
+      document.getElementById('metricTotalRows').textContent = clientsData.length;
+      document.getElementById('metricVip').textContent = vip;
+      document.getElementById('metricGeneral').textContent = general;
+    }
+
+    function renderClientsTable() {
+      var container = document.getElementById('clientsContainer');
+      var visibleSearch = document.getElementById('clientSearchHidden') || document.getElementById('clientSearch');
+      var q = safeUpper(visibleSearch ? visibleSearch.value : '');
+
+      var rows = clientsData
+        .map(function(item, index) {
+          return { item: item, index: index };
+        })
+        .filter(function(entry) {
+          var item = entry.item;
+          var hay = [
+            item.dni,
+            item.nombre,
+            item.celular,
+            item.correo,
+            item.codigo_visible,
+            item.evento_codigo,
+            item.tipo,
+            item.promotor
+          ].join(' | ').toUpperCase();
+
+          return !q || hay.indexOf(q) !== -1;
+        });
+
+      if (!rows.length) {
+        container.innerHTML = '<div class="empty">No hay clientes para mostrar.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>DNI</th>
+                <th>Nombre</th>
+                <th>Celular</th>
+                <th>Correo</th>
+                <th>Tipo</th>
+                <th>Código acceso</th>
+                <th>Código visible</th>
+                <th>Emitido</th>
+                <th>Token QR</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(function(entry) {
+                var item = entry.item;
+                var phoneLabel = item.celular || '-';
+                var phoneCell = item.celular
+                  ? '<button class="mini-btn" style="padding:10px 14px; border-radius:999px;" onclick="openWhatsappModal(' + entry.index + ')">' + escapeHtml(phoneLabel) + '</button>'
+                  : '-';
+
+                return `
+                  <tr>
+                    <td>${escapeHtml(item.dni || '-')}</td>
+                    <td class="client-name-cell">${escapeHtml(item.nombre || '-')}</td>
+                    <td>${phoneCell}</td>
+                    <td>${escapeHtml(item.correo || '-')}</td>
+                    <td>${escapeHtml(item.tipo || '-')}</td>
+                    <td>${escapeHtml(item.evento_codigo || '-')}</td>
+                    <td>${escapeHtml(item.codigo_visible || '-')}</td>
+                    <td>${escapeHtml(item.emitido || '-')}</td>
+                    <td>${escapeHtml(item.token || '-')}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportClientsCsv() {
+      if (!clientsData.length) {
+        alert('No hay clientes para exportar.');
+        return;
+      }
+
+      var headers = ['DNI', 'NOMBRE', 'CELULAR', 'CORREO', 'TIPO', 'CODIGO_ACCESO', 'CODIGO_VISIBLE', 'EMITIDO', 'TOKEN'];
+      var lines = [headers.join(',')];
+
+      clientsData.forEach(function(item) {
+        var row = [
+          item.dni,
+          item.nombre,
+          item.celular,
+          item.correo,
+          item.tipo,
+          item.evento_codigo,
+          item.codigo_visible,
+          item.emitido,
+          item.token
+        ].map(csvEscape);
+        lines.push(row.join(','));
+      });
+
+      var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'santeon-clientes.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() {
+        URL.revokeObjectURL(url);
+      }, 800);
+    }
+
+    /* ===== CARGA Y ACTUALIZACIÓN DEL PANEL ===== */
+    async function loadDashboard() {
+      var container = document.getElementById('clientsContainer');
+      container.innerHTML = '<div class="empty">Cargando clientes...</div>';
+
+      try {
+        var data = await jsonpRequest({ action: 'admin_dashboard' });
+
+        if (!data || !data.ok) {
+          dashboard = { codes: [], clients: [] };
+          clientsData = [];
+          document.getElementById('codesList').innerHTML = '<div class="empty">No se pudieron cargar los códigos.</div>';
+          container.innerHTML = '<div class="empty">No se pudieron cargar los clientes.</div>';
+          renderMetrics();
+          return;
+        }
+
+        dashboard.codes = Array.isArray(data.codes) ? data.codes : [];
+        dashboard.clients = Array.isArray(data.clients) ? data.clients : [];
+        clientsData = dashboard.clients.map(normalizeClient).filter(isRegisteredClient);
+
+        renderCodes();
+        renderClientsTable();
+        renderMetrics();
+      } catch (e) {
+        dashboard = { codes: [], clients: [] };
+        clientsData = [];
+        document.getElementById('codesList').innerHTML = '<div class="empty">No se pudieron cargar los códigos.</div>';
+        container.innerHTML = '<div class="empty">No se pudieron cargar los clientes.</div>';
+        renderMetrics();
+      }
+    }
+
+    function showCopyToast(message) {
+      var toast = document.getElementById('copyToast');
+      if (!toast) return;
+      toast.textContent = message || 'Código copiado';
+      toast.classList.add('show');
+      clearTimeout(showCopyToast._timer);
+      showCopyToast._timer = setTimeout(function() {
+        toast.classList.remove('show');
+      }, 1200);
+    }
+
+    function copyCode(code, silent) {
+      var text = safeUpper(code);
+      return new Promise(function(resolve, reject) {
+        if (!text) {
+          resolve();
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function() {
+            if (!silent) showCopyToast('Código copiado');
+            resolve();
+          }).catch(function() {
+            try {
+              fallbackCopy(text, silent);
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+          });
+        } else {
+          try {
+            fallbackCopy(text, silent);
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        }
+      });
+    }
+
+    function fallbackCopy(text, silent) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!silent) showCopyToast('Código copiado');
+    }
+
+    function csvEscape(value) {
+      var s = String(value || '');
+      if (/[",\n]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeJs(text) {
+      return String(text || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'");
+    }
+
+    initAdminAccess();
+  </script>
+</body>
+</html>

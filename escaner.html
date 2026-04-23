@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scanner QR SANTEON</title>
+  <style>
+    :root{
+      --bg:#600000;
+      --bg-dark:#4c0000;
+      --card:#ffffff;
+      --muted:#f2f2f2;
+      --text:#111111;
+      --sub:#666666;
+      --line:#d7d7d7;
+      --accent:#8f1d1d;
+      --accent-soft:#f5eaea;
+      --ok:#1f7a3f;
+      --ok-soft:#e8f7ee;
+      --danger:#a41f1f;
+      --danger-soft:#fdeaea;
+      --shadow:0 15px 35px rgba(0,0,0,.18);
+      --radius:22px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:Arial,sans-serif;
+      background:var(--bg);
+      color:#fff;
+      min-height:100vh;
+    }
+
+    button,input{
+      -webkit-tap-highlight-color:transparent;
+      outline:none;
+    }
+
+    button:focus,
+    button:focus-visible,
+    input:focus-visible{
+      outline:none;
+      box-shadow:none;
+    }
+
+    .wrap{
+      max-width:1180px;
+      margin:0 auto;
+      padding:24px 16px 40px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:18px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .brand img.logo{
+      width:74px;
+      height:96px;
+      object-fit:contain;
+      border-radius:14px;
+      padding:6px;
+    }
+
+    .brand-title{
+      margin:0;
+      font-size:24px;
+      font-weight:800;
+      line-height:1.1;
+    }
+
+    .brand-sub{
+      margin:4px 0 0;
+      color:rgba(255,255,255,.82);
+      font-size:14px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn,
+    .mini-btn{
+      border:none;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      transition:transform .14s ease, box-shadow .18s ease, opacity .18s ease, background-color .18s ease;
+      -webkit-tap-highlight-color:transparent;
+      user-select:none;
+    }
+
+    .btn:hover,
+    .mini-btn:hover{ box-shadow:0 10px 20px rgba(0,0,0,.08); }
+    .btn:active,
+    .mini-btn:active{ transform:scale(.98); }
+
+    .btn{
+      padding:12px 18px;
+      font-size:15px;
+    }
+
+    .mini-btn{
+      padding:10px 14px;
+      font-size:13px;
+    }
+
+    .btn-primary,
+    .mini-btn.primary{ background:#111; color:#fff; }
+    .btn-light,
+    .mini-btn.light{ background:#efefef; color:#111; }
+    .btn-soft{ background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.16); }
+    .mini-btn.ok{ background:var(--ok-soft); color:var(--ok); border:1px solid #cfe8d8; }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:16px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      color:var(--text);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+
+    .section-title{
+      margin:0 0 8px;
+      font-size:22px;
+      font-weight:800;
+    }
+
+    .section-sub{
+      margin:0 0 16px;
+      color:var(--sub);
+      font-size:14px;
+      line-height:1.45;
+    }
+
+    .reader-shell{
+      background:#f7f7f7;
+      border:1px solid #ececec;
+      border-radius:20px;
+      padding:12px;
+    }
+
+    #reader{
+      width:100%;
+      min-height:320px;
+      overflow:hidden;
+      border-radius:16px;
+      background:#111;
+    }
+
+    #reader video{ border-radius:16px; }
+
+    .actions-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .actions-row .btn{ flex:1; min-width:150px; }
+
+    .upload-note{
+      margin-top:12px;
+      font-size:13px;
+      color:#666;
+    }
+
+    .result-box{
+      border-radius:22px;
+      padding:18px;
+      min-height:180px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      background:#fafafa;
+      border:1px dashed #d8d8d8;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .result-box.success{
+      background:var(--ok-soft);
+      border:1px solid #cfe8d8;
+    }
+
+    .result-box.error{
+      background:var(--danger-soft);
+      border:1px solid #efc3c3;
+    }
+
+    .result-icon{
+      width:76px;
+      height:76px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:36px;
+      font-weight:900;
+      margin-bottom:12px;
+      transform:scale(.88);
+      opacity:.1;
+    }
+
+    .result-box.show .result-icon{
+      animation:popCheck .28s ease forwards;
+    }
+
+    .result-box.success .result-icon{
+      background:#fff;
+      color:var(--ok);
+    }
+
+    .result-box.error .result-icon{
+      background:#fff;
+      color:var(--danger);
+    }
+
+    .result-title{
+      margin:0;
+      font-size:22px;
+      font-weight:800;
+    }
+
+    .result-sub{
+      margin:8px 0 0;
+      font-size:15px;
+      color:#555;
+      line-height:1.45;
+    }
+
+    .result-details{
+      width:100%;
+      margin-top:14px;
+      display:grid;
+      gap:8px;
+      text-align:left;
+    }
+
+    .detail-line{
+      background:rgba(255,255,255,.78);
+      border-radius:14px;
+      padding:10px 12px;
+      font-size:14px;
+      color:#222;
+    }
+
+    .detail-line b{ color:#111; }
+
+    .status-bar{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .status-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border-radius:999px;
+      background:#f3f3f3;
+      border:1px solid #e6e6e6;
+      padding:10px 14px;
+      color:#444;
+      font-size:13px;
+      font-weight:800;
+    }
+
+    .status-dot{
+      width:10px;
+      height:10px;
+      border-radius:999px;
+      background:#bbb;
+      flex:none;
+    }
+
+    .status-dot.on{ background:var(--ok); }
+
+    .search-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .search-row input{
+      flex:1;
+      min-width:220px;
+      padding:14px;
+      border:1px solid var(--accent);
+      border-radius:14px;
+      font-size:15px;
+    }
+
+    .scan-list{
+      display:grid;
+      gap:10px;
+    }
+
+    .scan-item{
+      background:#f7f7f7;
+      border:1px solid #ececec;
+      border-radius:18px;
+      padding:14px;
+      display:grid;
+      grid-template-columns:54px 1fr;
+      gap:12px;
+      align-items:start;
+    }
+
+    .scan-index{
+      width:42px;
+      height:42px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid #e4e4e4;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      color:#333;
+    }
+
+    .scan-main{
+      display:grid;
+      gap:6px;
+    }
+
+    .scan-top{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      font-size:15px;
+      font-weight:800;
+      color:#111;
+    }
+
+    .ok-circle{
+      width:12px;
+      height:12px;
+      border-radius:999px;
+      background:var(--ok);
+      flex:none;
+    }
+
+    .scan-meta{
+      font-size:14px;
+      color:#444;
+      line-height:1.45;
+    }
+
+    .scan-item-actions{
+      margin-top:8px;
+      display:flex;
+      justify-content:flex-start;
+    }
+
+    .empty{
+      padding:18px;
+      border:1px dashed #d6d6d6;
+      border-radius:16px;
+      color:#666;
+      font-size:14px;
+      text-align:center;
+      background:#fafafa;
+    }
+
+    .copy-toast{
+      position:fixed;
+      left:50%;
+      bottom:24px;
+      transform:translateX(-50%) translateY(14px);
+      background:#111;
+      color:#fff;
+      padding:12px 18px;
+      border-radius:999px;
+      font-size:14px;
+      font-weight:800;
+      box-shadow:0 12px 30px rgba(0,0,0,.22);
+      opacity:0;
+      pointer-events:none;
+      transition:.22s ease;
+      z-index:1200;
+    }
+
+    .copy-toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
+
+    @keyframes popCheck{
+      from{ opacity:0; transform:scale(.7); }
+      to{ opacity:1; transform:scale(1); }
+    }
+
+
+
+    .scan-feedback-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.42);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:2000;
+    }
+
+    .scan-feedback-overlay.show{ display:flex; }
+
+    .scan-feedback{
+      width:min(92vw,360px);
+      background:#fff;
+      color:#111;
+      border-radius:24px;
+      box-shadow:0 25px 60px rgba(0,0,0,.28);
+      padding:24px 20px;
+      text-align:center;
+      animation:scanFeedbackIn .22s ease;
+    }
+
+    .scan-feedback-icon{
+      width:72px;
+      height:72px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0 auto 12px;
+      font-size:34px;
+      font-weight:900;
+      background:#f3f3f3;
+    }
+
+    .scan-feedback.success .scan-feedback-icon{
+      background:var(--ok-soft);
+      color:var(--ok);
+    }
+
+    .scan-feedback.error .scan-feedback-icon{
+      background:var(--danger-soft);
+      color:var(--danger);
+    }
+
+    .scan-feedback-title{
+      margin:0;
+      font-size:24px;
+      font-weight:800;
+    }
+
+    .scan-feedback-text{
+      margin:8px 0 0;
+      color:#666;
+      font-size:15px;
+      line-height:1.45;
+    }
+
+    @keyframes scanFeedbackIn{
+      from{ opacity:0; transform:translateY(12px) scale(.96); }
+      to{ opacity:1; transform:translateY(0) scale(1); }
+    }
+
+
+    @media (max-width:980px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    @media (max-width:640px){
+      .toolbar{ width:100%; }
+      .toolbar .btn{ flex:1; }
+      .actions-row .btn{ min-width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <img src="isotipo red.png" alt="Santeon" class="logo">
+        <div>
+          <h1 class="brand-title">Scanner QR SANTEON</h1>
+
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-soft" onclick="refreshScannerData(true)">Actualizar datos</button>
+        <button class="btn btn-light" onclick="exportScanCsv()">Exportar CSV</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 class="section-title">Escanear QR</h2>
+
+
+        <div class="reader-shell">
+          <div id="reader"></div>
+        </div>
+
+        <div class="actions-row">
+          <button id="startScanBtn" class="btn btn-primary" onclick="startScanner()">Escanear ahora</button>
+          <button id="stopScanBtn" class="btn btn-light" onclick="stopScanner()">Detener cámara</button>
+          <button class="btn btn-light" onclick="document.getElementById('scanImageInput').click()">Subir imagen</button>
+          <input id="scanImageInput" type="file" accept="image/*" hidden>
+        </div>
+
+        <div class="status-bar">
+          <div class="status-chip"><span id="cameraDot" class="status-dot"></span><span id="cameraStatusText">Cámara detenida</span></div>
+          <div class="status-chip">Clientes cargados: <span id="clientCountLabel">0</span></div>
+        </div>
+
+
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Resultado del escaneo</h2>
+
+
+        <div id="resultBox" class="result-box">
+          <div id="resultIcon" class="result-icon">☑</div>
+          <h3 id="resultTitle" class="result-title">Esperando lectura</h3>
+          <p id="resultSub" class="result-sub">Apunta la cámara al QR o sube una imagen para validarlo.</p>
+          <div id="resultDetails" class="result-details" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2 class="section-title">Registro de ingresos escaneados</h2>
+
+
+      <div class="search-row">
+        <input id="logSearch" type="text" placeholder="Buscar por nombre, código o DNI" oninput="renderScanLog()">
+        <button class="btn btn-light" onclick="clearScanLog()">Limpiar lista</button>
+      </div>
+
+      <div id="scanLogList" class="scan-list"></div>
+    </div>
+  </div>
+
+
+  <div id="scanFeedbackOverlay" class="scan-feedback-overlay">
+    <div id="scanFeedbackBox" class="scan-feedback success">
+      <div id="scanFeedbackIcon" class="scan-feedback-icon">☑</div>
+      <h3 id="scanFeedbackTitle" class="scan-feedback-title">Cliente validado</h3>
+      <p id="scanFeedbackText" class="scan-feedback-text">Lectura correcta del código QR.</p>
+    </div>
+  </div>
+
+  <div id="copyToast" class="copy-toast">Lectura correcta</div>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script>
+    var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzVuHdbIDexyVgylHoLXRdLTz0CM1GuoHLsYuoNkiR9-Zz6-HIUWHrpe8594cHNK2IJkw/exec';
+    var SCAN_LOG_KEY = 'santeon_scan_log_v1';
+
+    var dashboard = { codes: [], clients: [] };
+    var scanner = null;
+    var scannerRunning = false;
+    var lastDashboardRefresh = 0;
+    var lastScanValue = '';
+    var lastScanAt = 0;
+    var scanLog = loadScanLog();
+    var audioCtx = null;
+    var DASHBOARD_REFRESH_INTERVAL = 20000;
+
+    function jsonpRequest(params) {
+      return new Promise(function(resolve, reject) {
+        var callbackName = 'jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        params.callback = callbackName;
+        params._ts = Date.now();
+
+        var query = new URLSearchParams(params).toString();
+        var script = document.createElement('script');
+
+        window[callbackName] = function(data) {
+          resolve(data);
+          cleanup();
+        };
+
+        script.onerror = function() {
+          reject(new Error('Error en JSONP'));
+          cleanup();
+        };
+
+        function cleanup() {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+        }
+
+        script.src = APP_SCRIPT_URL + '?' + query;
+        document.body.appendChild(script);
+      });
+    }
+
+    function safeUpper(text) {
+      return String(text || '').trim().toUpperCase();
+    }
+
+    function cleanText(value) {
+      if (Array.isArray(value)) value = value.join(' ');
+      return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    }
+
+    function normalizeClientKey(value) {
+      return String(value || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function isUsableClientName(value) {
+      var text = cleanText(value);
+      if (!text) return false;
+      var normalized = text.toLowerCase();
+      if (
+        text === '-' ||
+        text === '—' ||
+        normalized === 'null' ||
+        normalized === 'undefined' ||
+        normalized === 'n/a' ||
+        normalized === 'na' ||
+        normalized === 'sin nombre'
+      ) return false;
+      if (/^\d+$/.test(text)) return false;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text)) return false;
+      if (/^[0-9a-f-]{24,}$/i.test(text)) return false;
+      return true;
+    }
+
+    function getClientNameValue(item) {
+      if (!item || typeof item !== 'object') return '';
+      var directKeys = [
+        'nombre', 'nombre_completo', 'nombre completo', 'nombreCompleto',
+        'fullName', 'full_name', 'fullname', 'name',
+        'nombres', 'nombres_apellidos', 'nombres y apellidos',
+        'apellidos_nombres', 'apellido_nombre',
+        'cliente', 'cliente_nombre', 'cliente nombre',
+        'invitado', 'guest_name', 'usuario_nombre', 'nombre_cliente',
+        'clienteNombre', 'datos_nombre', 'persona_nombre',
+        'Nombre', 'NOMBRE', 'Nombres', 'NOMBRES', 'Nombre completo', 'NOMBRE COMPLETO'
+      ];
+
+      for (var i = 0; i < directKeys.length; i++) {
+        var directValue = cleanText(item[directKeys[i]]);
+        if (isUsableClientName(directValue)) return directValue;
+      }
+
+      var keys = Object.keys(item);
+      for (var j = 0; j < keys.length; j++) {
+        var key = keys[j];
+        var normalizedKey = normalizeClientKey(key);
+        if (
+          normalizedKey.indexOf('nombre') !== -1 ||
+          normalizedKey.indexOf('nombres') !== -1 ||
+          normalizedKey.indexOf('fullname') !== -1 ||
+          normalizedKey.indexOf('guestname') !== -1 ||
+          normalizedKey.indexOf('clientenombre') !== -1
+        ) {
+          var value = cleanText(item[key]);
+          if (isUsableClientName(value)) return value;
+        }
+      }
+
+      for (var k = 0; k < keys.length; k++) {
+        var freeKey = keys[k];
+        var freeNormalizedKey = normalizeClientKey(freeKey);
+        if (
+          freeNormalizedKey.indexOf('dni') !== -1 ||
+          freeNormalizedKey.indexOf('doc') !== -1 ||
+          freeNormalizedKey.indexOf('cel') !== -1 ||
+          freeNormalizedKey.indexOf('phone') !== -1 ||
+          freeNormalizedKey.indexOf('tel') !== -1 ||
+          freeNormalizedKey.indexOf('correo') !== -1 ||
+          freeNormalizedKey.indexOf('mail') !== -1 ||
+          freeNormalizedKey.indexOf('tipo') !== -1 ||
+          freeNormalizedKey.indexOf('promotor') !== -1 ||
+          freeNormalizedKey.indexOf('token') !== -1 ||
+          freeNormalizedKey.indexOf('codigo') !== -1 ||
+          freeNormalizedKey.indexOf('evento') !== -1 ||
+          freeNormalizedKey.indexOf('emitido') !== -1 ||
+          freeNormalizedKey.indexOf('valido') !== -1 ||
+          freeNormalizedKey.indexOf('fecha') !== -1 ||
+          freeNormalizedKey.indexOf('hora') !== -1 ||
+          freeNormalizedKey.indexOf('qr') !== -1 ||
+          freeNormalizedKey === 'id'
+        ) continue;
+
+        var freeValue = cleanText(item[freeKey]);
+        if (isUsableClientName(freeValue)) return freeValue;
+      }
+
+      return '';
+    }
+
+    function normalizeClient(item) {
+      return {
+        dni: cleanText(item.dni || item.documento || item.document),
+        nombre: getClientNameValue(item),
+        celular: cleanText(item.celular || item.phone || item.telefono),
+        correo: cleanText(item.correo || item.email),
+        cumpleanos: cleanText(item.cumpleanos || item.birthday),
+        tipo: cleanText(item.tipo || item.type),
+        promotor: cleanText(item.promotor || item.promoter),
+        token: cleanText(item.token || item.qrToken),
+        codigo_visible: cleanText(item.codigo_visible || item.visibleCode),
+        evento_codigo: cleanText(item.evento_codigo || item.accessCode || item.code),
+        emitido: cleanText(item.emitido || item.issuedAt),
+        valido_hasta: cleanText(item.valido_hasta || item.validUntil),
+        valido_hasta_iso: cleanText(item.valido_hasta_iso || item.validUntilISO)
+      };
+    }
+
+    function normalizeCode(item) {
+      return {
+        id: item.id || '',
+        code: safeUpper(item.code || item.codigo || ''),
+        createdAt: item.createdAt || item.creado || '',
+        expiresAt: item.expiresAt || item.expira || '',
+        enabled: item.enabled !== false
+      };
+    }
+
+    function loadScanLog() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(SCAN_LOG_KEY) || '[]');
+        raw = Array.isArray(raw) ? raw : [];
+        return raw.map(function(item) {
+          if (!item || typeof item !== 'object') return item;
+          if (!item.scanKey) item.scanKey = safeUpper(item.codigo || '');
+          return item;
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScanLog() {
+      localStorage.setItem(SCAN_LOG_KEY, JSON.stringify(scanLog));
+    }
+
+    function showToast(message) {
+      var toast = document.getElementById('copyToast');
+      if (!toast) return;
+      toast.textContent = message || 'Listo';
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(function() {
+        toast.classList.remove('show');
+      }, 1200);
+    }
+
+    function showScanFeedback(kind, title, text) {
+      var overlay = document.getElementById('scanFeedbackOverlay');
+      var box = document.getElementById('scanFeedbackBox');
+      var icon = document.getElementById('scanFeedbackIcon');
+      var titleEl = document.getElementById('scanFeedbackTitle');
+      var textEl = document.getElementById('scanFeedbackText');
+      if (!overlay || !box) return;
+      var visualKind = kind === 'success' ? 'success' : 'error';
+      box.className = 'scan-feedback ' + visualKind;
+      if (icon) {
+        if (kind === 'repeat') {
+          icon.textContent = '🚨';
+        } else {
+          icon.textContent = kind === 'error' ? '✖' : '☑';
+        }
+      }
+      if (titleEl) titleEl.textContent = title || '';
+      if (textEl) textEl.textContent = text || '';
+      overlay.classList.add('show');
+      clearTimeout(showScanFeedback._timer);
+      showScanFeedback._timer = setTimeout(function() {
+        overlay.classList.remove('show');
+      }, kind === 'repeat' ? 4200 : 3600);
+    }
+
+    function clearReaderPreview() {
+      if (scannerRunning) return;
+      var reader = document.getElementById('reader');
+      if (!reader) return;
+      reader.innerHTML = '';
+      reader.style.background = '#111';
+      reader.style.minHeight = '320px';
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function(){});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      var ctx = ensureAudioCtx();
+      if (!ctx) return;
+      try {
+        var buffer = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration, type, gainValue, delay) {
+      var ctx = ensureAudioCtx();
+      if (!ctx) return;
+      var startAt = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, startAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(gainValue || 0.18, startAt + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startAt);
+      osc.stop(startAt + duration + 0.02);
+    }
+
+    function playSuccessSound() {
+      playTone(1600, 0.28, 'square', 0.34, 0);
+      if (navigator.vibrate) navigator.vibrate([70]);
+    }
+
+    function playErrorSound() {
+      playTone(280, 0.12, 'sawtooth', 0.24, 0);
+      playTone(220, 0.18, 'sawtooth', 0.20, 0.12);
+      if (navigator.vibrate) navigator.vibrate([40,50,40]);
+    }
+
+    function setCameraStatus(running) {
+      scannerRunning = !!running;
+      var dot = document.getElementById('cameraDot');
+      var text = document.getElementById('cameraStatusText');
+      if (dot) dot.classList.toggle('on', !!running);
+      if (text) text.textContent = running ? 'Cámara activa' : 'Cámara detenida';
+    }
+
+    function getCodeStatusByClient(client) {
+      var codeValue = safeUpper(client && client.evento_codigo);
+      var code = dashboard.codes.find(function(item) {
+        return safeUpper(item.code) === codeValue;
+      });
+
+      if (code) {
+        if (code.enabled === false) return 'disabled';
+        if (code.expiresAt) {
+          var exp = new Date(code.expiresAt);
+          if (!isNaN(exp.getTime()) && exp.getTime() <= Date.now()) return 'expired';
+        }
+        return 'active';
+      }
+
+      if (client && client.valido_hasta_iso) {
+        var expClient = new Date(client.valido_hasta_iso);
+        if (!isNaN(expClient.getTime()) && expClient.getTime() <= Date.now()) return 'expired';
+      }
+
+      return client && client.token ? 'active' : 'missing';
+    }
+
+    function getVisibleCodeFromClient(client) {
+      if (!client) return '';
+      return cleanText(client.codigo_visible || (client.evento_codigo ? ('SANTEON - ' + client.evento_codigo) : ''));
+    }
+
+    function buildQrCandidates(decodedText) {
+      var raw = cleanText(decodedText);
+      var upper = safeUpper(raw);
+      var compact = upper.replace(/\s+/g, '');
+      var noQr = upper.replace(/^QR\s*-\s*/i, '');
+      var noVisible = upper.replace(/^SANTEON\s*-\s*/i, '');
+      var candidates = {};
+      [upper, compact, noQr, noVisible].forEach(function(value) {
+        value = safeUpper(value);
+        if (value) candidates[value] = true;
+      });
+
+      if (noQr) {
+        candidates[safeUpper('QR-' + noQr)] = true;
+        candidates[safeUpper('SANTEON - ' + noQr)] = true;
+      }
+      if (noVisible) {
+        candidates[safeUpper(noVisible)] = true;
+        candidates[safeUpper('QR-' + noVisible)] = true;
+        candidates[safeUpper('SANTEON - ' + noVisible)] = true;
+      }
+      return candidates;
+    }
+
+
+    function getScanKey(decodedText, client) {
+      var candidates = buildQrCandidates(decodedText);
+      var preferred = [
+        client && client.token,
+        client && client.evento_codigo,
+        client && client.codigo_visible,
+        client && client.evento_codigo ? ('QR-' + client.evento_codigo) : '',
+        client ? getVisibleCodeFromClient(client) : '',
+        decodedText
+      ];
+
+      for (var i = 0; i < preferred.length; i++) {
+        var key = safeUpper(preferred[i]);
+        if (key && candidates[key]) return key;
+      }
+
+      var keys = Object.keys(candidates);
+      return keys.length ? keys[0] : safeUpper(decodedText);
+    }
+
+    async function saveScanToSheet(result, decodedText, client) {
+      try {
+        await jsonpRequest({
+          action:'save_scan',
+          scan_id:'scan_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+          scannedAt:new Date().toISOString(),
+          token:cleanText(decodedText),
+          result:result || '',
+          dni:client && client.dni ? client.dni : '',
+          nombre:client && client.nombre ? client.nombre : '',
+          tipo:client && client.tipo ? client.tipo : '',
+          codigo_visible:client ? getVisibleCodeFromClient(client) : '',
+          evento_codigo:client && client.evento_codigo ? client.evento_codigo : '',
+          promotor:client && client.promotor ? client.promotor : ''
+        });
+      } catch (e) {}
+    }
+
+    function findClientByQrValue(decodedText) {
+      var candidates = buildQrCandidates(decodedText);
+      return dashboard.clients.find(function(client) {
+        var values = [
+          client && client.token,
+          client && client.evento_codigo,
+          client && client.codigo_visible,
+          client && client.evento_codigo ? ('QR-' + client.evento_codigo) : '',
+          client ? getVisibleCodeFromClient(client) : ''
+        ];
+        for (var i = 0; i < values.length; i++) {
+          var key = safeUpper(values[i]);
+          if (key && candidates[key]) return true;
+        }
+        return false;
+      }) || null;
+    }
+
+    function setResultState(kind, title, sub, client) {
+      var box = document.getElementById('resultBox');
+      var icon = document.getElementById('resultIcon');
+      var titleEl = document.getElementById('resultTitle');
+      var subEl = document.getElementById('resultSub');
+      var details = document.getElementById('resultDetails');
+
+      box.className = 'result-box show ' + (kind || '');
+      if (kind === 'repeat') {
+        icon.textContent = '🚨';
+      } else {
+        icon.textContent = kind === 'success' ? '☑' : (kind === 'error' ? '✖' : '☑');
+      }
+      titleEl.textContent = title || '';
+      subEl.textContent = sub || '';
+
+      if ((kind === 'success' || kind === 'repeat') && client) {
+        details.hidden = false;
+        details.innerHTML = [
+          '<div class="detail-line"><b>Nombre:</b> ' + escapeHtml(client.nombre || '-') + '</div>',
+          '<div class="detail-line"><b>DNI:</b> ' + escapeHtml(client.dni || '-') + '</div>',
+          '<div class="detail-line"><b>Código:</b> ' + escapeHtml(client.evento_codigo || '-') + '</div>',
+          '<div class="detail-line"><b>Tipo:</b> ' + escapeHtml(client.tipo || '-') + '</div>',
+          '<div class="detail-line"><b>Promotor:</b> ' + escapeHtml(client.promotor || '-') + '</div>'
+        ].join('');
+      } else {
+        details.hidden = true;
+        details.innerHTML = '';
+      }
+    }
+
+    function hasClientAlreadyScanned(decodedText, client) {
+      var targetKey = getScanKey(decodedText, client);
+      var targetCode = safeUpper(client && client.evento_codigo);
+      return scanLog.some(function(item) {
+        return (targetKey && safeUpper(item.scanKey) === targetKey) ||
+               (targetCode && safeUpper(item.codigo) === targetCode);
+      });
+    }
+
+    function addScanLog(decodedText, client) {
+      scanLog.unshift({
+        id: 'scan_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+        scanKey: getScanKey(decodedText, client),
+        nombre: client.nombre || '-',
+        dni: client.dni || '-',
+        codigo: client.evento_codigo || '-',
+        tipo: client.tipo || '-',
+        promotor: client.promotor || '-',
+        hora: new Date().toLocaleTimeString('es-PE', { hour:'2-digit', minute:'2-digit', second:'2-digit' }),
+        fechaIso: new Date().toISOString()
+      });
+      saveScanLog();
+      renderScanLog();
+    }
+
+    function removeScanLogItem(id) {
+      scanLog = scanLog.filter(function(item) { return item.id !== id; });
+      saveScanLog();
+      renderScanLog();
+      showToast('Registro limpiado');
+    }
+
+    function renderScanLog() {
+      var box = document.getElementById('scanLogList');
+      var q = safeUpper(document.getElementById('logSearch').value);
+      var rows = scanLog.filter(function(item) {
+        var hay = [item.nombre, item.dni, item.codigo].join(' | ').toUpperCase();
+        return !q || hay.indexOf(q) !== -1;
+      });
+
+      if (!rows.length) {
+        box.innerHTML = '<div class="empty">Aún no hay ingresos escaneados.</div>';
+        return;
+      }
+
+      box.innerHTML = rows.map(function(item, idx) {
+        return '<div class="scan-item">' +
+          '<div class="scan-index">' + (idx + 1) + '</div>' +
+          '<div class="scan-main">' +
+            '<div class="scan-top"><span class="ok-circle"></span><span>' + escapeHtml(item.nombre) + '</span></div>' +
+            '<div class="scan-meta"><b>DNI:</b> ' + escapeHtml(item.dni) + '</div>' +
+            '<div class="scan-meta"><b>Código:</b> ' + escapeHtml(item.codigo) + '</div>' +
+            '<div class="scan-meta"><b>Estado:</b> Ingresó</div>' +
+            '<div class="scan-meta"><b>Hora:</b> ' + escapeHtml(item.hora) + '</div>' +
+            '<div class="scan-item-actions"><button class="mini-btn light" onclick="removeScanLogItem(\'' + escapeJs(item.id) + '\')">Limpiar</button></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function exportScanCsv() {
+      if (!scanLog.length) {
+        showToast('No hay registros');
+        return;
+      }
+
+      var headers = ['NOMBRE','DNI','CODIGO','TIPO','PROMOTOR','ESTADO','HORA','FECHA_ISO'];
+      var lines = [headers.join(',')];
+
+      scanLog.forEach(function(item) {
+        var row = [
+          item.nombre,
+          item.dni,
+          item.codigo,
+          item.tipo,
+          item.promotor,
+          'INGRESO',
+          item.hora,
+          item.fechaIso
+        ].map(csvEscape);
+        lines.push(row.join(','));
+      });
+
+      var blob = new Blob([lines.join('\n')], { type:'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'santeon-scanner-registro.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+      showToast('CSV exportado');
+    }
+
+    function clearScanLog() {
+      scanLog = [];
+      saveScanLog();
+      renderScanLog();
+      setResultState('', 'Esperando lectura', 'Apunta la cámara al QR o sube una imagen para validarlo.', null);
+      showToast('Lista limpiada');
+    }
+
+    async function refreshScannerData(showMessage) {
+      try {
+        var data = await jsonpRequest({ action:'admin_dashboard' });
+        if (!data || !data.ok) throw new Error('No se pudo cargar');
+        var rawCodes = Array.isArray(data.codes) ? data.codes : (Array.isArray(data.access_codes) ? data.access_codes : []);
+        var rawClients = Array.isArray(data.clients) ? data.clients : (Array.isArray(data.items) ? data.items : []);
+        dashboard.codes = rawCodes.map(normalizeCode);
+        dashboard.clients = rawClients.map(normalizeClient);
+        lastDashboardRefresh = Date.now();
+        document.getElementById('clientCountLabel').textContent = String(dashboard.clients.length || 0);
+        if (showMessage) showToast('Datos actualizados');
+      } catch (e) {
+        if (showMessage) showToast('No se pudo actualizar');
+      }
+    }
+
+    async function maybeRefreshBeforeValidate(force) {
+      var stale = (Date.now() - lastDashboardRefresh) > DASHBOARD_REFRESH_INTERVAL;
+      if (force || !lastDashboardRefresh || stale) {
+        await refreshScannerData(false);
+      }
+    }
+
+    async function processDecodedText(decodedText) {
+      var normalized = cleanText(decodedText);
+      if (!normalized) return;
+
+      var now = Date.now();
+      if (safeUpper(normalized) === safeUpper(lastScanValue) && (now - lastScanAt) < 3000) {
+        return;
+      }
+      lastScanValue = normalized;
+      lastScanAt = now;
+
+      await maybeRefreshBeforeValidate(false);
+
+      var client = findClientByQrValue(normalized);
+      if (!client) {
+        await maybeRefreshBeforeValidate(true);
+        client = findClientByQrValue(normalized);
+      }
+      var status = client ? getCodeStatusByClient(client) : 'missing';
+
+      if (client && status === 'active') {
+        if (hasClientAlreadyScanned(normalized, client)) {
+          playErrorSound();
+          setResultState('repeat', '🚨 Cliente ya ingresó', 'El cliente ya fue escaneado', client);
+          showScanFeedback('repeat', '🚨 Cliente ya ingresó', 'El cliente ya fue escaneado');
+          showToast('Cliente ya ingresó');
+          saveScanToSheet('repeat', normalized, client);
+          return;
+        }
+
+        playSuccessSound();
+        setResultState('success', 'Cliente validado', 'Lectura correcta del código QR.', client);
+        showScanFeedback('success', 'Cliente validado', 'Lectura correcta del código QR.');
+        addScanLog(normalized, client);
+        saveScanToSheet('success', normalized, client);
+        showToast('Lectura correcta');
+        return;
+      }
+
+      playErrorSound();
+      setResultState('error', '❌ Cliente no registrado', 'Sin código QR válido', null);
+      showScanFeedback('error', 'Cliente no registrado', 'Sin código QR válido');
+      showToast('QR inválido');
+      saveScanToSheet('invalid', normalized, null);
+    }
+
+    async function startScanner() {
+      try {
+        await refreshScannerData(false);
+        unlockAudio();
+        ensureAudioCtx();
+
+        if (!scanner) scanner = new Html5Qrcode('reader');
+        if (scannerRunning) return;
+
+        await scanner.start(
+          { facingMode: 'environment' },
+          {
+            fps: 18,
+            qrbox: function(w, h) {
+              var size = Math.floor(Math.min(w, h) * 0.72);
+              return { width: size, height: size };
+            },
+            aspectRatio: 1.333333
+          },
+          function(decodedText) {
+            processDecodedText(decodedText);
+          },
+          function(){}
+        );
+
+        setCameraStatus(true);
+        showToast('Cámara activa');
+      } catch (e) {
+        setCameraStatus(false);
+        setResultState('error', '❌ Cliente no registrado', 'Sin código QR válido', null);
+        showToast('No se pudo abrir la cámara');
+      }
+    }
+
+    async function stopScanner() {
+      if (!scanner || !scannerRunning) {
+        setCameraStatus(false);
+        return;
+      }
+      try {
+        await scanner.stop();
+        await scanner.clear();
+      } catch (e) {}
+      scanner = null;
+      setCameraStatus(false);
+      clearReaderPreview();
+      showToast('Cámara detenida');
+    }
+
+    async function handleImageUpload(file) {
+      if (!file) return;
+      try {
+        unlockAudio();
+        ensureAudioCtx();
+        if (scannerRunning) await stopScanner();
+        if (!scanner) scanner = new Html5Qrcode('reader');
+        await refreshScannerData(false);
+        showToast('Leyendo imagen...');
+        var decodedText = await scanner.scanFile(file, true);
+        await processDecodedText(decodedText);
+      } catch (e) {
+        playErrorSound();
+        setResultState('error', '❌ Cliente no registrado', 'Sin código QR válido', null);
+        showScanFeedback('error', 'Cliente no registrado', 'Sin código QR válido');
+        showToast('No se pudo leer la imagen');
+      } finally {
+        clearReaderPreview();
+      }
+    }
+
+    function csvEscape(value) {
+      var s = String(value || '');
+      if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function escapeJs(text) {
+      return String(text || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'");
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('scanImageInput').addEventListener('change', function(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      handleImageUpload(file);
+      ev.target.value = '';
+    });
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden && scannerRunning) stopScanner();
+    });
+
+
+    ['click','touchstart'].forEach(function(evtName){
+      document.addEventListener(evtName, function(){ unlockAudio(); }, { passive:true });
+    });
+
+    refreshScannerData(false);
+    renderScanLog();
+    setResultState('', 'Esperando lectura', 'Apunta la cámara al QR o sube una imagen para validarlo.', null);
+    setCameraStatus(false);
+  </script>
+</body>
+</html>

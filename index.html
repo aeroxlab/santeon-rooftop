@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SANTEON QR</title>
+  <style>
+    body{margin:0;font-family:Arial,sans-serif;background:#600000;min-height:100vh;color:#fff;overflow-x:hidden}
+    .app{max-width:430px;margin:0 auto;padding:24px 16px 40px;position:relative;z-index:2}.screen{display:none}.screen.active{display:block}
+    .home-wrap{height:calc(100vh - 64px);min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:86px 8px 0;text-align:center;position:relative;overflow:hidden}
+    .logo-top{width:150px;max-width:42vw;margin-bottom:44px;display:block;opacity:.9}
+    .brand-bottom{position:fixed;left:50%;bottom:-50px;transform:translateX(-50%);width:100vw!important;max-width:580px!important;height:auto!important;display:block;opacity:.9;pointer-events:none;z-index:0}
+    .code-box{width:100%;max-width:360px;position:relative;z-index:3}.code-input{width:100%;padding:18px 16px;border:1px solid #8f1d1d;border-radius:14px;font-size:18px;box-sizing:border-box}
+    .send-btn{margin-top:26px;padding:15px 26px;border:2px solid #fff;background:transparent;color:#fff;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer}
+    .terms{margin-top:44px;max-width:360px;font-size:16px;line-height:1.45;text-align:left;position:relative;z-index:3}.terms button{border:none;background:transparent;color:#fff;font-weight:800;text-decoration:underline;padding:0;font-size:16px;cursor:pointer}
+    .card{background:#fff;color:#111;border-radius:24px;padding:22px;box-shadow:0 15px 35px rgba(0,0,0,.18);position:relative;z-index:3}.title{text-align:center;font-size:28px;font-weight:800;margin:0 0 10px}.subtitle{text-align:center;color:#666;margin:0 0 20px;font-size:15px;line-height:1.45}
+    label{display:block;margin:12px 0 8px;font-weight:700;font-size:15px;color:#111}input,select{width:100%;padding:14px;border:1px solid #8f1d1d;border-radius:14px;font-size:17px;box-sizing:border-box}
+    .btn{width:100%;border:none;border-radius:999px;padding:16px;font-size:17px;font-weight:800;margin-top:14px;cursor:pointer}.btn-primary{background:#111;color:#fff}.btn-secondary{background:#efefef;color:#111}
+    button,.btn,.send-btn,.app-modal-btn{-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none;outline:none;transition:transform .16s ease, box-shadow .18s ease, opacity .18s ease;}
+    button:focus,button:focus-visible,.btn:focus,.btn:focus-visible,.send-btn:focus,.send-btn:focus-visible,.app-modal-btn:focus,.app-modal-btn:focus-visible{outline:none;box-shadow:none;}
+    button:active,.btn:active,.send-btn:active,.app-modal-btn:active{transform:scale(.985);}
+    /* ===== DISEÑO DEL TICKET QR EN PANTALLA ===== */
+    .ticket-wrap{background:transparent;color:#111;border-radius:0;padding:10px 0 10px;min-height:30vh;text-align:center}
+    #ticketPaper{background:#eeeeee;color:#111;padding:10px 10px 16px;box-sizing:border-box}
+    .ticket-brand{width:calc(100% + 10px);max-width:none;margin:-30px 0 16px -10px;display:block;opacity:.97;filter:brightness(.58) contrast(1.1)}
+    .ticket-logo{width:42px;max-width:14vw;margin:18px auto 12px;display:block}
+    .ticket-qr{width:260px;max-width:80%;display:block;margin:0 auto 18px;background:#fff;padding:6px}
+    .guest-name{font-size:24px;font-weight:500;margin:12px 0 8px;text-transform:uppercase}
+    .ticket-line{font-size:17px;margin:6px 0;color:#333}
+    .ticket-line b{color:#111}
+    .actions{margin-top:18px;display:flex;gap:10px;padding:0 10px}
+    /* ===== MODO DE CAPTURA DEL MISMO TICKET VISIBLE ===== */
+    .ticket-wrap.ticket-download-capture{background:#eeeeee!important;padding:20px 0 0!important;min-height:auto!important;overflow:visible!important;}
+    .ticket-wrap.ticket-download-capture .actions{display:none!important;}
+    .ticket-wrap.ticket-download-capture #ticketPaper{background:#eeeeee!important;overflow:visible!important;}
+    .ticket-wrap.ticket-download-capture .ticket-brand{display:block!important;opacity:.97!important;filter:brightness(.58) contrast(1.1)!important;}
+    .actions .btn{margin-top:0;flex:1}
+    /* ===== FIN DISEÑO DEL TICKET QR ===== */
+    .legal-wrap{background:#fff5f5;color:#111;min-height:100vh;padding:20px 16px 40px}.legal-back-btn{width:auto;min-width:120px;padding:12px 18px;font-size:16px;margin:0 0 14px 0;display:inline-block}.legal-card{background:#fff;border-radius:24px;padding:22px;box-shadow:0 15px 35px rgba(0,0,0,.12);line-height:1.6;max-height:75vh;overflow:auto}.legal-update{margin-top:14px;padding-top:12px;border-top:1px solid #ececec;color:#555;font-size:14px}
+    .register-terms-wrap{margin-top:16px;display:flex;justify-content:center;width:100%}.register-terms-box{width:100%;max-width:320px;display:flex;align-items:flex-start;justify-content:center;gap:8px;text-align:center;color:#666;font-size:12px;line-height:1.35}.register-terms-box input[type="checkbox"]{width:16px;height:16px;padding:0;margin:2px 0 0;accent-color:#600000;flex-shrink:0;cursor:pointer}.register-terms-text{flex:1}.register-terms-text button{border:none;background:transparent;color:#600000;font-weight:800;text-decoration:underline;padding:0;font-size:12px;cursor:pointer;line-height:1.35}
+    .phone-field{display:flex;align-items:center;width:100%;border:1px solid #8f1d1d;border-radius:14px;box-sizing:border-box;background:#fff;overflow:hidden;transition:.2s ease}.phone-field:focus-within{border-color:#8f1d1d;box-shadow:0 0 0 3px rgba(143,29,29,.15)}.phone-code{padding:14px;font-size:17px;color:#111;background:#f8f8f8;border-right:1px solid #ddd;white-space:nowrap;min-width:64px;text-align:center;box-sizing:border-box}.phone-field input{flex:1;border:none;outline:none;padding:14px;font-size:17px;box-sizing:border-box;background:#fff;color:#111}
+    .register-status{margin-top:10px;font-size:13px;line-height:1.35;padding:0;border-radius:12px;display:none}.register-status.show{display:block;padding:10px 12px}.register-status.existing{background:#eef5ff;color:#1e4d92}.register-status.new{background:#f8f1e8;color:#7a4e11}.hidden{display:none!important}.field-locked{background:#f0f0f0!important;color:#777!important}.phone-field.field-locked{background:#f0f0f0!important;border-color:#cfcfcf!important}.phone-field.field-locked .phone-code{background:#e9e9e9!important;color:#777!important;border-right-color:#d7d7d7!important}.phone-field.field-locked input{background:#f0f0f0!important;color:#777!important}
+    @media (max-width:390px){.guest-name{font-size:20px}.ticket-line{font-size:16px}.ticket-qr{width:230px}.logo-top{width:130px}.brand-bottom{width:135vw}}
+  
+    .app-modal{position:fixed;inset:0;background:rgba(0,0,0,.38);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+    .app-modal.show{display:flex;animation:fadeIn .22s ease}
+    .app-modal-card{width:100%;max-width:360px;background:#fff;color:#111;border-radius:28px;padding:24px 22px 20px;box-shadow:0 24px 50px rgba(0,0,0,.26);text-align:center;transform:translateY(10px) scale(.97);animation:popIn .22s ease forwards}
+    .app-modal-icon{width:74px;height:74px;border-radius:999px;margin:0 auto 14px;background:#f8ecec;color:#8f1d1d;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}
+    .app-modal-title{font-size:22px;font-weight:800;margin:0 0 10px}
+    .app-modal-text{font-size:16px;line-height:1.5;color:#555;margin:0 0 18px}
+    .app-modal-btn{width:100%;border:none;border-radius:999px;padding:16px;font-size:18px;font-weight:800;background:#111;color:#fff;cursor:pointer}
+    .app-modal-icon.success{background:#e8f7ee;color:#1f7a3f}
+    .loading-modal{position:fixed;inset:0;background:rgba(0,0,0,.38);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}
+    .loading-modal.show{display:flex;animation:fadeIn .22s ease}
+    .loading-modal-card{width:100%;max-width:360px;background:#fff;color:#111;border-radius:28px;padding:28px 22px 22px;box-shadow:0 24px 50px rgba(0,0,0,.26);text-align:center}
+    .loading-spinner{width:60px;height:60px;margin:0 auto 14px;border-radius:999px;border:5px solid #f0dada;border-top-color:#8f1d1d;animation:spin 1s linear infinite}
+    .loading-title{font-size:22px;font-weight:800;margin:0 0 8px}
+    .loading-text{font-size:16px;line-height:1.5;color:#555;margin:0}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+  </style>
+</head>
+<body>
+  <img src="tipografia.svg" class="brand-bottom" alt="Santeon">
+
+  <div id="appModal" class="app-modal" onclick="closeAppModal(event)">
+    <div class="app-modal-card" onclick="event.stopPropagation()">
+      <div id="appModalIcon" class="app-modal-icon">!</div>
+      <h3 id="appModalTitle" class="app-modal-title">Aviso</h3>
+      <p id="appModalText" class="app-modal-text">Mensaje</p>
+      <button id="appModalButton" class="app-modal-btn" type="button" onclick="confirmAppModal()">Entendido</button>
+    </div>
+  </div>
+
+  <div id="loadingModal" class="loading-modal">
+    <div class="loading-modal-card">
+      <div class="loading-spinner"></div>
+      <h3 id="loadingModalTitle" class="loading-title">Buscando información</h3>
+      <p id="loadingModalText" class="loading-text">Buscando información...</p>
+    </div>
+  </div>
+
+  <div class="app">
+    <section id="screen-home" class="screen active"><div class="home-wrap"><img src="Isotipo santeon.svg" class="logo-top" alt="Logo Santeon"><div class="code-box"><input id="eventCode" class="code-input" type="text" placeholder="Ingrese código de acceso"><button class="send-btn" onclick="validateCode()">Enviar</button></div></div></section>
+    <section id="screen-legal" class="screen"><div class="legal-wrap"><button class="btn btn-primary legal-back-btn" onclick="goBack()">Atrás</button><div class="legal-card"><h2 class="title">Términos y condiciones</h2><p><strong>Políticas de privacidad</strong></p><p>HISPANA GROUP S.A.C., con Registro Único de Contribuyentes N° 20614372568, con domicilio en CAL. LOS FIQUES NRO. 101 DPTO. INT. 6 PISO URB. SANTA VICTORIA (HOTEL LAS MUSAS 6TO PISO) LAMBAYEQUE - CHICLAYO, almacenará en un banco de datos todos los datos personales facilitados por el titular a través de canales, plataformas, sitios web, aplicaciones móviles, redes sociales, formularios digitales y cualquier medio electrónico equivalente.</p><p>El titular da su consentimiento libre, previo, expreso, informado e inequívoco para el tratamiento de sus datos personales bajo las condiciones establecidas en estas políticas.</p><h3>¿Qué información recolectamos?</h3><p>Nombre, DNI, celular, correo, cumpleaños.</p><h3>¿Para qué utilizamos la información?</h3><ul><li>Atender solicitudes de registro y validación.</li><li>Gestionar cuentas y accesos.</li><li>Realizar promociones, soporte y comunicaciones.</li><li>Mejorar la operatividad de los servicios.</li></ul><h3>Protección de datos</h3><p>HISPANA GROUP S.A.C. adopta medidas técnicas y organizativas razonables para resguardar la información del titular y evitar accesos no autorizados.</p><h3>Derechos del titular</h3><p>El titular puede ejercer sus derechos de acceso, rectificación, cancelación y oposición mediante comunicación a <strong>administracion@santeonrooftop.com</strong>.</p><p class="legal-update">Fecha de actualización: <strong id="legalUpdateNow">-</strong></p></div></div></section>
+    <section id="screen-document" class="screen"><div class="card"><h2 id="documentTitle" class="title">Digite su número de DNI</h2><p class="subtitle">Selecciona el tipo de documento para continuar.</p><div style="display:flex; gap:10px;"><button id="docTypeBtnDni" class="btn btn-primary" style="margin-top:0;" type="button" onclick="selectDocumentType('DNI')">DNI</button><button id="docTypeBtnCe" class="btn btn-secondary" style="margin-top:0;" type="button" onclick="selectDocumentType('CE')">Carnet extranjería</button></div><label id="documentNumberLabel" for="documentNumber">DNI</label><input id="documentNumber" type="text" inputmode="numeric" maxlength="8" placeholder="Ingresa tu DNI"><div id="documentStatus" class="register-status"></div><button class="btn btn-primary" onclick="continueWithDocument()">Continuar</button><button class="btn btn-secondary" onclick="resetAppToHome()">Volver</button></div></section>
+    <section id="screen-choice" class="screen"><div class="card"><h2 class="title">Acceso SANTEON</h2><p class="subtitle">El código fue validado. Elige cómo deseas continuar.</p><button class="btn btn-primary" onclick="goTo('screen-register')">Voy a registrarme</button><button class="btn btn-secondary" onclick="goTo('screen-find')">Ya estoy registrado</button><button class="btn btn-secondary" onclick="resetAppToHome()">Volver</button></div></section>
+    <section id="screen-register" class="screen"><div class="card"><h2 class="title">Registro SANTEON</h2><p class="subtitle">Completa tus datos para generar tu QR.</p><label id="registerDocumentLabel" for="dni">DNI</label><input id="dni" type="text" inputmode="numeric" maxlength="9" placeholder="Ingresa tu documento"><div id="registerStatus" class="register-status"></div><label for="fullName">Nombre completo</label><input id="fullName" type="text" placeholder="Ingresa tu nombre completo"><label for="phone">Celular</label><div class="phone-field"><span class="phone-code">+51</span><input id="phone" type="tel" inputmode="numeric" maxlength="9" placeholder="Ingresa tu celular"></div><label for="email">Correo</label><input id="email" type="email" placeholder="Ingresa tu correo"><label for="birthday">Cumpleaños</label><input id="birthday" type="date"><label for="ticketType">Tipo</label><select id="ticketType"><option value="VIP">VIP</option><option value="GENERAL">GENERAL</option></select><label for="promotorName">Promotor</label><input id="promotorName" type="text" placeholder="Nombre del promotor"><div class="register-terms-wrap"><div class="register-terms-box"><input id="acceptTerms" type="checkbox"><div class="register-terms-text">Al continuar, aceptas los <button type="button" onclick="openLegal()">términos y condiciones</button> y <button type="button" onclick="openLegal()">política de privacidad</button></div></div></div><button class="btn btn-primary" onclick="generatePass()">Generar QR</button><button class="btn btn-secondary" onclick="goTo('screen-document')">Volver</button></div></section>
+    <section id="screen-find" class="screen"><div class="card"><h2 class="title">Buscar mi QR</h2><p class="subtitle">Ingresa tu DNI para recuperar tu pase.</p><label for="searchValue">DNI</label><input id="searchValue" type="tel" inputmode="numeric" maxlength="8" placeholder="Ingresa tu DNI"><button class="btn btn-primary" onclick="findGuest()">Buscar QR</button><button class="btn btn-secondary" onclick="goTo('screen-choice')">Volver</button></div></section>
+    <!-- ===== TICKET QR QUE SE MUESTRA EN PANTALLA ===== -->
+    <section id="screen-ticket" class="screen"><div class="ticket-wrap"><div id="ticketPaper"><img src="tipografia.svg" class="ticket-brand" alt="Tipografía Santeon"><img id="qrImage" class="ticket-qr" src="" alt="QR"><div id="guestName" class="guest-name">NOMBRE APELLIDO</div><div class="ticket-line">Código: <b id="guestCode">SANTEON - CODIGO</b></div><div class="ticket-line">Promotor: <b id="guestPromotor">PROMOTOR</b></div><div class="ticket-line">Tipo: <b id="guestType">VIP</b></div><img src="isotipo red.png" class="ticket-logo" alt="Logo Santeon"></div><div class="actions"><button id="ticketBackBtn" class="btn btn-primary" onclick="goBackFromTicket()">Salir</button><button class="btn btn-secondary" onclick="downloadTicketImage()">Descargar</button></div></div></section>
+    <!-- ===== FIN TICKET QR ===== -->
+  </div>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+var APP_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzVuHdbIDexyVgylHoLXRdLTz0CM1GuoHLsYuoNkiR9-Zz6-HIUWHrpe8594cHNK2IJkw/exec';
+var state={currentAccessCode:'',currentGuest:null,previousScreen:'screen-home',isExistingGuest:false,lastDniLookup:'',existingGuestRecord:null,lookupRequestId:0,ticketBackScreen:'screen-home',currentDocType:'DNI',currentDocument:'',matchedGuestRecords:[]};
+/* Función: goTo */
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+/* Función: openLegal */
+function openLegal(){var active=document.querySelector('.screen.active');state.previousScreen=active?active.id:'screen-home';updateLegalTimestamp();goTo('screen-legal');}
+/* Función: updateLegalTimestamp */
+function updateLegalTimestamp(){var el=document.getElementById('legalUpdateNow');if(!el)return;el.textContent=new Date().toLocaleString('es-PE');}
+/* Función: goBack */
+function goBack(){goTo(state.previousScreen||'screen-home');}
+/* Función: goBackFromTicket */
+function goBackFromTicket(){resetAppToHome();}function updateTicketBackButton(){var btn=document.getElementById('ticketBackBtn');if(!btn)return;btn.textContent='Salir';}
+/* Función: jsonpRequest */
+function jsonpRequest(params){return new Promise(function(resolve,reject){var callbackName='jsonp_cb_'+Date.now()+'_'+Math.floor(Math.random()*10000);params.callback=callbackName;params._ts=Date.now();var query=new URLSearchParams(params).toString();var script=document.createElement('script');window[callbackName]=function(data){resolve(data);cleanup();};script.onerror=function(){reject(new Error('Error en JSONP'));cleanup();};function cleanup(){if(script.parentNode){script.parentNode.removeChild(script);}try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}}script.src=APP_SCRIPT_URL+'?'+query;document.body.appendChild(script);});}
+/* Función: setRegisterStatus */
+function setRegisterStatus(message,type){var box=document.getElementById('registerStatus');box.textContent=message||'';box.className='register-status';if(message){box.classList.add('show');box.classList.add(type==='existing'?'existing':'new');}}
+var appModalAction=null;
+/* Función: showAppModal */
+function showAppModal(title,message,buttonText,action,kind,icon){var iconEl=document.getElementById('appModalIcon');if(iconEl){iconEl.textContent=icon||((kind==='success')?'✓':'!');iconEl.className='app-modal-icon'+(kind==='success'?' success':'');}document.getElementById('appModalTitle').textContent=title||'Aviso';document.getElementById('appModalText').textContent=message||'';document.getElementById('appModalButton').textContent=buttonText||'Entendido';appModalAction=typeof action==='function'?action:null;document.getElementById('appModal').classList.add('show');}
+/* Función: showLoadingModal */
+function showLoadingModal(title,text){var el=document.getElementById('loadingModal');var t=document.getElementById('loadingModalTitle');var p=document.getElementById('loadingModalText');if(t)t.textContent=title||'Buscando información';if(p)p.textContent=text||'Buscando información...';if(el)el.classList.add('show');}
+/* Función: hideLoadingModal */
+function hideLoadingModal(){var el=document.getElementById('loadingModal');if(el)el.classList.remove('show');}
+/* Función: confirmAppModal */
+async function confirmAppModal(){document.getElementById('appModal').classList.remove('show');var action=appModalAction;appModalAction=null;if(action){await action();}}
+/* Función: closeAppModal */
+function closeAppModal(event){if(event&&event.target&&event.target.id==='appModal'){confirmAppModal();}}
+/* Función: showRecoverButton */
+function showRecoverButton(show){}
+/* Función: setFieldLockState */
+function setFieldLockState(el,locked){if(!el)return;if(el.tagName==='SELECT'){el.disabled=!!locked;}else{el.readOnly=!!locked;}el.classList[locked?'add':'remove']('field-locked');}
+/* Función: setPhoneFieldLocked */
+function setPhoneFieldLocked(locked){var wrap=document.querySelector('.phone-field');var input=document.getElementById('phone');if(wrap)wrap.classList[locked?'add':'remove']('field-locked');if(input){input.readOnly=!!locked;input.classList[locked?'add':'remove']('field-locked');}}
+/* Función: updateDocumentLabels */
+function updateDocumentLabels(){var isDni=state.currentDocType==='DNI';var docTitle=document.getElementById('documentTitle');var docLabel=document.getElementById('documentNumberLabel');var docInput=document.getElementById('documentNumber');var regLabel=document.getElementById('registerDocumentLabel');var regInput=document.getElementById('dni');if(docTitle)docTitle.textContent=isDni?'Digite su número de DNI':'Digite su número de Carnet extranjería';if(docLabel)docLabel.textContent=isDni?'DNI':'Carnet extranjería';if(docInput){docInput.placeholder=isDni?'Ingresa tu DNI':'Ingresa tu Carnet extranjería';docInput.maxLength=isDni?8:9;docInput.inputMode=isDni?'numeric':'text';}if(regLabel)regLabel.textContent=isDni?'DNI':'Carnet extranjería';if(regInput){regInput.placeholder=isDni?'Ingresa tu DNI':'Ingresa tu Carnet extranjería';regInput.maxLength=isDni?8:9;regInput.inputMode=isDni?'numeric':'text';}}
+/* Función: setDocumentStatus */
+function setDocumentStatus(message,type){var box=document.getElementById('documentStatus');if(!box)return;box.textContent=message||'';box.className='register-status';if(message){box.classList.add('show');box.classList.add(type==='existing'?'existing':'new');}}
+/* Función: selectDocumentType */
+function selectDocumentType(type){state.currentDocType=type==='CE'?'CE':'DNI';var btnDni=document.getElementById('docTypeBtnDni');var btnCe=document.getElementById('docTypeBtnCe');if(btnDni){btnDni.className='btn '+(state.currentDocType==='DNI'?'btn-primary':'btn-secondary');btnDni.style.marginTop='0';}if(btnCe){btnCe.className='btn '+(state.currentDocType==='CE'?'btn-primary':'btn-secondary');btnCe.style.marginTop='0';}updateDocumentLabels();setDocumentStatus('','new');var input=document.getElementById('documentNumber');if(input){input.value='';input.focus();}}
+/* Función: setRegisterEntryMode */
+function setRegisterEntryMode(mode){state.isExistingGuest=mode==='existing';var locked=mode==='existing';setFieldLockState(document.getElementById('dni'),true);setFieldLockState(document.getElementById('fullName'),locked);setPhoneFieldLocked(locked);setFieldLockState(document.getElementById('email'),locked);setFieldLockState(document.getElementById('birthday'),locked);setFieldLockState(document.getElementById('ticketType'),locked);setFieldLockState(document.getElementById('promotorName'),locked);}
+/* Función: setExistingGuestMode */
+function setExistingGuestMode(isExisting){setRegisterEntryMode(isExisting?'existing':'new');}
+/* Función: clearRegisterFields */
+function clearRegisterFields(keepDni){var currentDni=document.getElementById('dni').value;document.getElementById('fullName').value='';document.getElementById('phone').value='';document.getElementById('email').value='';document.getElementById('birthday').value='';document.getElementById('ticketType').value='VIP';document.getElementById('promotorName').value='';document.getElementById('dni').value=keepDni?currentDni:'';}
+/* Función: resetRegisterForm */
+function resetRegisterForm(){document.getElementById('dni').value='';document.getElementById('fullName').value='';document.getElementById('phone').value='';document.getElementById('email').value='';document.getElementById('birthday').value='';document.getElementById('ticketType').value='VIP';document.getElementById('promotorName').value='';document.getElementById('acceptTerms').checked=false;state.lastDniLookup='';state.isExistingGuest=false;state.existingGuestRecord=null;state.matchedGuestRecords=[];updateDocumentLabels();setRegisterEntryMode('initial');setRegisterStatus('','new');}
+/* Función: resetFindForm */
+function resetFindForm(){var el=document.getElementById('searchValue');if(el)el.value='';}
+/* Función: resetDocumentScreen */
+function resetDocumentScreen(){state.currentDocument='';selectDocumentType('DNI');setDocumentStatus('','new');}
+/* Función: resetTicketView */
+function resetTicketView(){document.getElementById('qrImage').src='';var nameEl=document.getElementById('guestName');nameEl.textContent='';nameEl.style.display='none';document.getElementById('guestCode').textContent='SANTEON - CODIGO';document.getElementById('guestPromotor').textContent='PROMOTOR';document.getElementById('guestType').textContent='VIP';updateTicketBackButton();}
+/* Función: resetAppToHome */
+function resetAppToHome(){state.currentAccessCode='';state.currentGuest=null;state.previousScreen='screen-home';state.isExistingGuest=false;state.lastDniLookup='';state.existingGuestRecord=null;state.ticketBackScreen='screen-home';state.currentDocument='';document.getElementById('eventCode').value='';resetDocumentScreen();resetRegisterForm();resetFindForm();resetTicketView();goTo('screen-home');}
+/* Función: isValidPeruDni */
+function isValidPeruDni(value){var text=String(value||'').trim();if(!/^\d{8}$/.test(text))return false;if(text==='12345678')return false;if(/(.){4,}/.test(text))return false;return true;}
+/* Función: isValidForeignCard */
+function isValidForeignCard(value){return /^[A-Z0-9]{9}$/i.test(String(value||'').trim());}
+/* Función: normalizeDocumentValue */
+function normalizeDocumentValue(value){return String(value||'').trim().toUpperCase();}
+/* Función: getDashboardGuestRecords */
+async function getDashboardGuestRecords(){var dash=await jsonpRequest({action:'admin_dashboard'});var items=[];if(dash&&Array.isArray(dash.clients))items=dash.clients;else if(dash&&Array.isArray(dash.items))items=dash.items;return items.map(function(raw){var item=getGuestRecord(raw);item.fullName=item.fullName||extractGuestName(raw)||'';return item;});}
+/* Función: pickLatestGuest */
+function pickLatestGuest(list){if(!Array.isArray(list)||!list.length)return null;return list.slice().sort(function(a,b){var at=new Date(a.issuedAt||a.validUntilISO||0).getTime()||0;var bt=new Date(b.issuedAt||b.validUntilISO||0).getTime()||0;return bt-at;})[0]||null;}
+/* Función: validateCode */
+async function validateCode(){var code=document.getElementById('eventCode').value.trim().toUpperCase();if(!code){showAppModal('Ingresa tu código','Debes escribir un código de acceso para continuar.');return;}try{var data=await jsonpRequest({action:'validate_access_code',code:code});if(!data.ok||!data.valid){showAppModal('Código no válido',data&&data.message?data.message:'Código inválido o vencido.');return;}state.currentAccessCode=code;resetDocumentScreen();resetRegisterForm();resetFindForm();try{var all=await getDashboardGuestRecords();var visibleCode=buildVisibleCode(code).toUpperCase();var tokenCode=('QR-'+code).toUpperCase();var sameCode=all.filter(function(item){var linkedCode=String(item.accessCode||'').trim().toUpperCase();var linkedVisible=String(item.visibleCode||'').trim().toUpperCase();var linkedToken=String(item.qrToken||'').trim().toUpperCase();return linkedCode===code||linkedVisible===visibleCode||linkedToken===tokenCode;});if(sameCode.length){var linked=pickLatestGuest(sameCode);if(linked){state.matchedGuestRecords=sameCode.slice();state.existingGuestRecord=linked;state.currentGuest=buildRecoveredPassData(linked);state.ticketBackScreen='screen-home';await renderTicket();goTo('screen-ticket');return;}}}catch(inner){}goTo('screen-document');}catch(e){showAppModal('Sin conexión','No se pudo validar el código en este momento.');}}
+/* Función: normalizeBirthday */
+function normalizeBirthday(value){if(!value)return '';var text=String(value).trim();if(/^\d{4}-\d{2}-\d{2}/.test(text))return text.slice(0,10);var m=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){var dd=m[1].padStart(2,'0');var mm=m[2].padStart(2,'0');return m[3]+'-'+mm+'-'+dd;}var d=new Date(text);if(!isNaN(d.getTime()))return d.toISOString().slice(0,10);return ''; }
+/* Función: extractAccessCode */
+function extractAccessCode(item){var code=String(item&&((item.evento_codigo)||(item.accessCode)||(item.code)||'')||'').trim();if(code)return code.toUpperCase();var visible=String(item&&((item.codigo_visible)||(item.visibleCode))||'').trim();if(visible){return visible.replace(/^SANTEON\s*-\s*/i,'').trim().toUpperCase();}return ''; }
+/* Función: isUuidLike */
+function isUuidLike(value){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||'').trim());}
+/* Función: normalizeRealName */
+function normalizeRealName(value){var name=String(value||'').replace(/\s+/g,' ').trim();if(!name||name==='-'||name==='null'||name==='undefined'||isUuidLike(name)||/@/.test(name)||/^\d+$/.test(name)||/^santeon\s*-\s*/i.test(name)||/^qr[-\s]/i.test(name)||/^(vip|general)$/i.test(name))return '';return name;}
+/* Función: normalizeKeyName */
+function normalizeKeyName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+/* Función: looksLikeHumanName */
+function looksLikeHumanName(value){var text=normalizeRealName(value);if(!text)return false;if(/[0-9]/.test(text))return false;if(/https?:\/\//i.test(text))return false;if(text.length<3)return false;if(/^(logo|sante|santeon|tipografia)$/i.test(text))return false;return /[a-záéíóúñ]/i.test(text);}
+/* Función: extractDynamicValue */
+function extractDynamicValue(item,includeList,excludeList){item=item||{};var keys=Object.keys(item);for(var i=0;i<keys.length;i++){var key=keys[i];var norm=normalizeKeyName(key);var included=false;for(var j=0;j<includeList.length;j++){if(norm.indexOf(includeList[j])!==-1){included=true;break;}}if(!included)continue;var excluded=false;for(var k=0;k<(excludeList||[]).length;k++){if(norm.indexOf(excludeList[k])!==-1){excluded=true;break;}}if(excluded)continue;var value=normalizeRealName(item[key]);if(value)return value;}return '';} 
+/* Función: scoreHumanName */
+function scoreHumanName(value){var text=normalizeRealName(value);if(!looksLikeHumanName(text))return 0;var words=text.split(/\s+/).filter(Boolean);var score=text.length+(words.length*18);if(words.length>=2)score+=60;if(words.length>=3)score+=30;if(words.length===1&&text.length<5)score-=25;if(/\d/.test(text))score-=100;return score;}
+/* Función: extractAnyHumanName */
+function extractAnyHumanName(item){item=item||{};var blacklist={};['promotor','promoter','tipo','type','correo','email','celular','telefono','phone','dni','documento','document','codigo_visible','visibleCode','evento_codigo','accessCode','qrToken','token','birthday','cumpleanos','fecha_nacimiento','validUntil','validUntilISO','issuedAt'].forEach(function(key){var value=item&&item[key];if(value)blacklist[normalizeRealName(value)]=true;});var best='';var bestScore=0;Object.keys(item).forEach(function(key){var raw=item[key];if(raw===null||raw===undefined)return;if(typeof raw==='object')return;var text=normalizeRealName(raw);if(!text||blacklist[text])return;var normKey=normalizeKeyName(key);if(normKey.indexOf('promotor')!==-1||normKey.indexOf('correo')!==-1||normKey.indexOf('email')!==-1||normKey.indexOf('celular')!==-1||normKey.indexOf('telefono')!==-1||normKey.indexOf('dni')!==-1||normKey.indexOf('codigo')!==-1||normKey.indexOf('token')!==-1||normKey.indexOf('tipo')!==-1)return;var score=scoreHumanName(text);if(score>bestScore){best=text;bestScore=score;}});return best;}
+/* Función: extractGuestName */
+function extractGuestName(item){item=item||{};var direct=normalizeRealName(item.nombre)||normalizeRealName(item.nombre_completo)||normalizeRealName(item.nombres)||normalizeRealName(item.nombres_apellidos)||normalizeRealName(item.apellidos_nombres)||normalizeRealName(item.nombre_apellido)||normalizeRealName(item.apellido_nombre)||normalizeRealName(item.nombre_y_apellido)||normalizeRealName(item.nombresyapellidos)||normalizeRealName(item.apellidosynombres)||normalizeRealName(item.fullName)||normalizeRealName(item.full_name)||normalizeRealName(item.fullname)||normalizeRealName(item.name)||normalizeRealName(item.cliente)||normalizeRealName(item.cliente_nombre)||normalizeRealName(item.invitado)||normalizeRealName(item.usuario)||normalizeRealName(item.displayName)||normalizeRealName(item['Nombre'])||normalizeRealName(item['NOMBRE'])||normalizeRealName(item['nombre completo'])||normalizeRealName(item['Nombre completo'])||normalizeRealName(item['nombre y apellido'])||normalizeRealName(item['Nombre y Apellido'])||extractDynamicValue(item,['nombre','fullname','name','cliente','invitado','usuario'],['promotor','promo','codigo','token','tipo','correo','email','celular','telefono','dni'])||extractAnyHumanName(item);
+if(direct)return direct;
+var excludedValues={};
+['promotor','promoter','tipo','type','correo','email','celular','telefono','telefono_movil','phone','dni','documento','document','token','qrToken','codigo_visible','visibleCode','evento_codigo','accessCode','code','valido_hasta','validUntil','valido_hasta_iso','validUntilISO','emitido','issuedAt','birthday','cumpleanos','cumpleaños','fecha_nacimiento'].forEach(function(key){var v=item&&item[key];if(v!==undefined&&v!==null){excludedValues[String(v).trim().toLowerCase()]=true;}});
+var candidates=[];
+Object.keys(item).forEach(function(key){var value=item[key];if(value===undefined||value===null)return;var text=String(value).replace(/\s+/g,' ').trim();if(!looksLikeHumanName(text))return;var lower=text.toLowerCase();if(excludedValues[lower])return;if(/^(promotor|vip|general)$/i.test(text))return;candidates.push(text);});
+if(!candidates.length)return '';
+candidates.sort(function(a,b){var as=(a.indexOf(' ')!==-1?4:0)+a.length;var bs=(b.indexOf(' ')!==-1?4:0)+b.length;return bs-as;});
+return normalizeRealName(candidates[0])||'';}
+/* Función: getGuestRecord */
+function getGuestRecord(item){item=item||{};var fullName=extractGuestName(item);return{dni:String(item.dni||item.documento||item.document||'').trim(),fullName:fullName,phone:String(item.celular||item.telefono||item.telefono_movil||item.phone||'').trim(),email:String(item.correo||item.email||'').trim(),birthday:normalizeBirthday(item.cumpleanos||item['cumpleaños']||item.fecha_nacimiento||item.birthday||''),type:String(item.tipo||item.type||'VIP').trim().toUpperCase()||'VIP',promotor:String(item.promotor||item.promoter||'').trim(),accessCode:extractAccessCode(item),visibleCode:String(item.codigo_visible||item.visibleCode||'').trim(),qrToken:String(item.token||item.qrToken||'').trim(),validUntil:String(item.valido_hasta||item.validUntil||'').trim(),validUntilISO:String(item.valido_hasta_iso||item.validUntilISO||'').trim(),issuedAt:String(item.emitido||item.issuedAt||'').trim()};}
+/* Función: guestHasValidQr */
+function guestHasValidQr(guest){if(!guest||!guest.accessCode||!guest.qrToken)return false;var exp=new Date(guest.validUntilISO||0);return !isNaN(exp.getTime())&&exp.getTime()>Date.now();}
+/* Función: buildRecoveredPassData */
+function buildRecoveredPassData(guest){return{dni:guest.dni||'',fullName:guest.fullName||'',phone:guest.phone||'',email:guest.email||'',birthday:guest.birthday||'',type:guest.type||'VIP',promotor:guest.promotor||'',accessCode:guest.accessCode||state.currentAccessCode,visibleCode:guest.visibleCode||buildVisibleCode(guest.accessCode||state.currentAccessCode),qrToken:guest.qrToken||('QR-'+(guest.accessCode||state.currentAccessCode)),issuedAt:guest.issuedAt||'',validUntil:guest.validUntil||'',validUntilISO:guest.validUntilISO||''};}
+/* Función: buildPassDataFromGuestInfo */
+function buildPassDataFromGuestInfo(guest){return buildCurrentPassData({dni:guest.dni||'',fullName:normalizeRealName(guest.fullName)||'',phone:guest.phone||'',email:guest.email||'',birthday:guest.birthday||'',type:guest.type||'VIP',promotor:guest.promotor||''});}
+/* Función: currentCodeAlreadyLinkedToGuest */
+function currentCodeAlreadyLinkedToGuest(guest){var currentCode=String(state.currentAccessCode||'').trim().toUpperCase();if(!currentCode)return false;var guestDni=String((guest&&guest.dni)||document.getElementById('dni').value||'').trim().toUpperCase();var matches=(Array.isArray(state.matchedGuestRecords)?state.matchedGuestRecords:[]).slice();if(state.existingGuestRecord)matches.push(state.existingGuestRecord);for(var i=0;i<matches.length;i++){var item=matches[i]||{};var itemCode=String(item.accessCode||'').trim().toUpperCase();var itemDni=String(item.dni||'').trim().toUpperCase();if(itemCode===currentCode&&(!guestDni||itemDni===guestDni))return true;}return false;}
+/* Función: pickFirstNonEmptyGuestValue */
+function pickFirstNonEmptyGuestValue(list,key){for(var i=0;i<list.length;i++){var item=list[i]||{};var value=String(item[key]||'').trim();if(value)return value;}return '';}function pickBestGuestName(list){var best='';for(var i=0;i<list.length;i++){var item=list[i]||{};var name=normalizeRealName(item.fullName||'');if(!name)continue;if(!best||((name.indexOf(' ')!==-1?10:0)+name.length)>((best.indexOf(' ')!==-1?10:0)+best.length)){best=name;}}return best;}async function enrichGuestRecord(guest,dni){if(!dni)return guest||{};guest=guest||{};try{var items=await getDashboardGuestRecords();var matches=[];for(var i=0;i<items.length;i++){var item=items[i]||{};if(String(item.dni||'').trim().toUpperCase()===String(dni).trim().toUpperCase()){matches.push(item);}}var candidates=[guest].concat(matches);state.matchedGuestRecords=matches.slice();return{dni:pickFirstNonEmptyGuestValue(candidates,'dni')||String(dni).trim(),fullName:pickBestGuestName(candidates)||normalizeRealName(guest.fullName)||'',phone:pickFirstNonEmptyGuestValue(candidates,'phone'),email:pickFirstNonEmptyGuestValue(candidates,'email'),birthday:pickFirstNonEmptyGuestValue(candidates,'birthday'),type:pickFirstNonEmptyGuestValue(candidates,'type')||'VIP',promotor:pickFirstNonEmptyGuestValue(candidates,'promotor'),accessCode:pickFirstNonEmptyGuestValue([guest],'accessCode')||pickFirstNonEmptyGuestValue(matches,'accessCode'),visibleCode:pickFirstNonEmptyGuestValue([guest],'visibleCode')||pickFirstNonEmptyGuestValue(matches,'visibleCode'),qrToken:pickFirstNonEmptyGuestValue([guest],'qrToken')||pickFirstNonEmptyGuestValue(matches,'qrToken'),validUntil:pickFirstNonEmptyGuestValue([guest],'validUntil')||pickFirstNonEmptyGuestValue(matches,'validUntil'),validUntilISO:pickFirstNonEmptyGuestValue([guest],'validUntilISO')||pickFirstNonEmptyGuestValue(matches,'validUntilISO'),issuedAt:pickFirstNonEmptyGuestValue([guest],'issuedAt')||pickFirstNonEmptyGuestValue(matches,'issuedAt')};}catch(e){state.matchedGuestRecords=[];return guest;}}
+/* Función: recoverExistingQr */
+async function recoverExistingQr(){}
+/* Función: fillRegisterFields */
+function fillRegisterFields(item){var guest=item&&item.fullName!==undefined?item:getGuestRecord(item);document.getElementById('dni').value=guest.dni||'';document.getElementById('fullName').value=guest.fullName||'';document.getElementById('phone').value=guest.phone||'';document.getElementById('email').value=guest.email||'';document.getElementById('birthday').value=guest.birthday||'';document.getElementById('ticketType').value=guest.type||'VIP';document.getElementById('promotorName').value=guest.promotor||'';state.existingGuestRecord=guest;updateDocumentLabels();}
+/* Función: lookupRegisteredGuestByDni */
+async function lookupRegisteredGuestByDni(dni){}
+/* Función: generateExistingGuestQr */
+async function generateExistingGuestQr(){if(!state.existingGuestRecord)return;state.currentGuest=buildPassDataFromGuestInfo(state.existingGuestRecord);try{if(!currentCodeAlreadyLinkedToGuest(state.currentGuest)){await saveGuestToSheet();}state.ticketBackScreen='screen-home';updateTicketBackButton();await renderTicket();goTo('screen-ticket');return;}catch(e){showAppModal('No se pudo registrar','No se pudo guardar el registro en la base de datos.');}}
+/* Función: generateExistingGuestQrDirect */
+async function generateExistingGuestQrDirect(){
+  showLoadingModal('Generando tu QR','Generando tu QR...');
+  state.ticketBackScreen='screen-home';
+  updateTicketBackButton();
+  try{
+    await generateExistingGuestQr();
+    hideLoadingModal();
+    goTo('screen-ticket');
+  }catch(e){
+    hideLoadingModal();
+    throw e;
+  }
+}
+/* Función: continueWithDocument */
+async function continueWithDocument(){var raw=normalizeDocumentValue(document.getElementById('documentNumber').value);if(state.currentDocType==='DNI'){if(!isValidPeruDni(raw)){setDocumentStatus('Ingresa un DNI válido de 8 dígitos.', 'existing');return;}}else{if(!isValidForeignCard(raw)){setDocumentStatus('Ingresa un Carnet de extranjería válido de 9 caracteres.', 'existing');return;}}state.currentDocument=raw;setDocumentStatus('', 'new');showLoadingModal('Buscando información','Buscando información...');try{var items=await getDashboardGuestRecords();var matches=items.filter(function(item){return String(item.dni||'').trim().toUpperCase()===raw;});state.matchedGuestRecords=matches.slice();var sameCodeMatch=matches.filter(function(item){return String(item.accessCode||'').trim().toUpperCase()===String(state.currentAccessCode||'').trim().toUpperCase();});if(sameCodeMatch.length){var linked=pickLatestGuest(sameCodeMatch);state.existingGuestRecord=linked;state.currentGuest=buildRecoveredPassData(linked);state.ticketBackScreen='screen-home';await renderTicket();hideLoadingModal();goTo('screen-ticket');return;}document.getElementById('dni').value=raw;document.getElementById('acceptTerms').checked=false;updateDocumentLabels();var best=pickLatestGuest(matches);if(best){var enriched=await enrichGuestRecord(best,raw);state.existingGuestRecord=enriched;fillRegisterFields(enriched);setExistingGuestMode(true);document.getElementById('acceptTerms').checked=true;state.currentGuest=buildPassDataFromGuestInfo(enriched);setRegisterStatus('Tus datos registrados fueron cargados automáticamente.', 'existing');hideLoadingModal();showAppModal('✓ Estás registrado','Genera tu nuevo QR.','Generar QR',generateExistingGuestQrDirect,'success','✓');return;}state.existingGuestRecord=null;clearRegisterFields(false);document.getElementById('dni').value=raw;setRegisterEntryMode('new');setRegisterStatus('', 'new');hideLoadingModal();goTo('screen-register');}catch(e){hideLoadingModal();setDocumentStatus('No se pudo consultar tu información en este momento.', 'existing');}}
+/* Función: formatDateTime */
+function formatDateTime(date){return date.toLocaleString('es-PE');}
+/* Función: buildVisibleCode */
+function buildVisibleCode(code){return 'SANTEON - '+code;}
+/* Función: buildCurrentPassData */
+function buildCurrentPassData(form){var now=new Date();var exp=new Date(now.getTime()+24*60*60*1000);return{dni:form.dni,fullName:form.fullName,phone:form.phone,email:form.email,birthday:form.birthday,type:form.type,promotor:form.promotor,accessCode:state.currentAccessCode,visibleCode:buildVisibleCode(state.currentAccessCode),qrToken:'QR-'+state.currentAccessCode,issuedAt:formatDateTime(now),validUntil:formatDateTime(exp),validUntilISO:exp.toISOString()};}
+/* Función: saveGuestToSheet */
+async function saveGuestToSheet(){if(!state.currentGuest)return;var data=await jsonpRequest({action:'save_guest',evento_codigo:state.currentAccessCode,codigo_visible:state.currentGuest.visibleCode,dni:state.currentGuest.dni,nombre:state.currentGuest.fullName,celular:state.currentGuest.phone,correo:state.currentGuest.email,cumpleanos:state.currentGuest.birthday,tipo:state.currentGuest.type,promotor:state.currentGuest.promotor,token:state.currentGuest.qrToken,emitido:state.currentGuest.issuedAt,valido_hasta:state.currentGuest.validUntil,valido_hasta_iso:state.currentGuest.validUntilISO});if(!data||!data.ok){throw new Error(data&&data.message?data.message:'No se pudo guardar.');}}
+/* ===== LLENADO DEL TICKET QR EN PANTALLA ===== */
+/* Función: buildQrImageDataUrl */
+function buildQrImageDataUrl(qrValue){
+  var temp=document.createElement('div');
+  temp.style.position='fixed';
+  temp.style.left='-99999px';
+  temp.style.top='0';
+  temp.style.width='260px';
+  temp.style.height='260px';
+  temp.style.background='#fff';
+  document.body.appendChild(temp);
+  try{
+    new QRCode(temp,{
+      text:String(qrValue||''),
+      width:260,
+      height:260,
+      colorDark:'#000000',
+      colorLight:'#ffffff',
+      correctLevel:QRCode.CorrectLevel.H
+    });
+    var canvas=temp.querySelector('canvas');
+    if(canvas&&canvas.toDataURL){
+      return canvas.toDataURL('image/png');
+    }
+    var img=temp.querySelector('img');
+    if(img&&img.src){
+      return img.src;
+    }
+    return '';
+  }finally{
+    if(temp.parentNode)temp.parentNode.removeChild(temp);
+  }
+}
+
+/* Función: renderTicket */
+async function renderTicket(){if(!state.currentGuest)return;var guestName=normalizeRealName(state.currentGuest.fullName)||normalizeRealName(document.getElementById('fullName').value)||normalizeRealName(state.existingGuestRecord&&state.existingGuestRecord.fullName)||'';var guestPromotor=(state.currentGuest.promotor||document.getElementById('promotorName').value||'').replace(/\s+/g,' ').trim();var nameEl=document.getElementById('guestName');nameEl.textContent=guestName?guestName.toUpperCase():'';nameEl.style.display=guestName?'block':'none';document.getElementById('guestCode').textContent=state.currentGuest.visibleCode;document.getElementById('guestPromotor').textContent=(guestPromotor||'').toUpperCase();document.getElementById('guestType').textContent=state.currentGuest.type;updateTicketBackButton();var qrImage=document.getElementById('qrImage');if(qrImage){var qrValue=String(state.currentGuest.qrToken||('QR-'+(state.currentGuest.accessCode||state.currentAccessCode))).trim();var qrSrc=buildQrImageDataUrl(qrValue);qrImage.crossOrigin='anonymous';qrImage.referrerPolicy='no-referrer';qrImage.src=qrSrc||('https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(qrValue));}}
+/* Función: generatePass */
+async function generatePass(){if(!state.currentAccessCode){showAppModal('Código requerido','Primero debes ingresar un código de acceso válido.', 'Volver al inicio', resetAppToHome);return;}var docValue=normalizeDocumentValue(document.getElementById('dni').value.trim());var fullName=normalizeRealName(document.getElementById('fullName').value.trim());var phone=document.getElementById('phone').value.trim();var email=document.getElementById('email').value.trim();var birthday=document.getElementById('birthday').value.trim();var type=document.getElementById('ticketType').value;var promotor=document.getElementById('promotorName').value.trim();if(state.currentDocType==='DNI'){if(!isValidPeruDni(docValue)){showAppModal('DNI inválido','Ingresa un DNI válido de 8 dígitos.');return;}}else{if(!isValidForeignCard(docValue)){showAppModal('Carnet inválido','Ingresa un Carnet de extranjería válido de 9 caracteres.');return;}}var missing=[];if(!fullName)missing.push('nombre completo');if(!phone)missing.push('celular');if(!birthday)missing.push('cumpleaños');if(!promotor)missing.push('promotor');if(missing.length){showAppModal('Datos incompletos','Falta '+missing.join(', ')+'.');return;}if(!document.getElementById('acceptTerms').checked){showAppModal('Falta tu aceptación','Debes aceptar los términos y condiciones.');return;}state.currentGuest=buildCurrentPassData({dni:docValue,fullName:fullName,phone:phone,email:email,birthday:birthday,type:type,promotor:promotor});showLoadingModal('Generando tu QR','Generando tu QR...');try{if(!currentCodeAlreadyLinkedToGuest(state.currentGuest)){await saveGuestToSheet();}state.ticketBackScreen='screen-home';updateTicketBackButton();await renderTicket();hideLoadingModal();goTo('screen-ticket');return;}catch(e){hideLoadingModal();showAppModal('No se pudo registrar','No se pudo guardar el registro en la base de datos.');}}
+/* Función: findGuest */
+async function findGuest(){return;}
+/* ===== UTILIDADES DE DESCARGA DEL TICKET QR ===== */
+/* Función: waitForTicketImages */
+function waitForTicketImages(container){
+  var images=container.querySelectorAll('img');
+  var pending=[];
+  for(var i=0;i<images.length;i++){
+    (function(img){
+      if(img.complete&&img.naturalWidth>0){return;}
+      pending.push(new Promise(function(resolve){
+        img.onload=resolve;
+        img.onerror=resolve;
+        setTimeout(resolve,2200);
+      }));
+    })(images[i]);
+  }
+  return Promise.all(pending);
+}
+
+/* Función: canvasToBlob */
+function canvasToBlob(canvas,mimeType,quality){
+  return new Promise(function(resolve){
+    if(canvas.toBlob){
+      canvas.toBlob(function(blob){resolve(blob||null);},mimeType||'image/jpeg',quality||0.98);
+    }else{
+      resolve(null);
+    }
+  });
+}
+
+/* Función: triggerDownloadUrl */
+function triggerDownloadUrl(url,fileName){
+  var link=document.createElement('a');
+  link.href=url;
+  link.download=fileName;
+  link.style.display='none';
+  document.body.appendChild(link);
+  link.click();
+  setTimeout(function(){
+    if(link.parentNode)link.parentNode.removeChild(link);
+  },1800);
+}
+
+/* ===== MODO DESCARGA =====
+   Aquí puedes cambiar qué elementos se usan solo para la descarga.
+   La captura se hace con una copia oculta para no alterar lo que ve el usuario. */
+/* Función: copyComputedStylesRecursive */
+function copyComputedStylesRecursive(sourceNode,targetNode){
+  /* Copia el estilo visible exacto del ticket para que el JPG descargado
+     salga igual a la ficha que se ve en pantalla. */
+  if(!sourceNode||!targetNode)return;
+  var sourceStyle=window.getComputedStyle(sourceNode);
+  for(var i=0;i<sourceStyle.length;i++){
+    var prop=sourceStyle[i];
+    targetNode.style.setProperty(prop,sourceStyle.getPropertyValue(prop),sourceStyle.getPropertyPriority(prop));
+  }
+  var sourceChildren=sourceNode.children||[];
+  var targetChildren=targetNode.children||[];
+  for(var j=0;j<sourceChildren.length;j++){
+    copyComputedStylesRecursive(sourceChildren[j],targetChildren[j]);
+  }
+}
+
+/* Función: copyComputedStylesRecursive */
+function copyComputedStylesRecursive(sourceNode,targetNode){
+  /* ===== COPIA ESTILOS VISIBLES =====
+     Esta función copia al clon el mismo estilo que se ve en pantalla,
+     para que la descarga quede igual al ticket visible. */
+  if(!sourceNode||!targetNode||sourceNode.nodeType!==1||targetNode.nodeType!==1)return;
+  var computed=window.getComputedStyle(sourceNode);
+  var props=[
+    'display','position','left','top','right','bottom','width','height','maxWidth','minWidth','maxHeight','minHeight',
+    'marginTop','marginRight','marginBottom','marginLeft','paddingTop','paddingRight','paddingBottom','paddingLeft',
+    'background','backgroundColor','backgroundImage','backgroundRepeat','backgroundPosition','backgroundSize',
+    'color','fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','textAlign','textTransform',
+    'border','borderTop','borderRight','borderBottom','borderLeft','borderRadius','boxSizing','overflow','overflowX','overflowY',
+    'opacity','filter','transform','objectFit','objectPosition'
+  ];
+  for(var i=0;i<props.length;i++){
+    targetNode.style[props[i]]=computed[props[i]];
+  }
+  if(targetNode.tagName==='IMG'){
+    targetNode.crossOrigin='anonymous';
+    targetNode.referrerPolicy='no-referrer';
+  }
+  var sourceChildren=sourceNode.children||[];
+  var targetChildren=targetNode.children||[];
+  for(var j=0;j<sourceChildren.length;j++){
+    copyComputedStylesRecursive(sourceChildren[j],targetChildren[j]);
+  }
+}
+
+/* Función: createTicketDownloadClone */
+function createTicketDownloadClone(){
+  /* ===== CLON OCULTO SOLO PARA DESCARGA =====
+     Se conserva la función por orden del proyecto,
+     pero la descarga final usa el ticket visible para que el JPG
+     salga exactamente igual a la pantalla. */
+  return null;
+}
+
+/* ===== FUNCIÓN PRINCIPAL DE DESCARGA =====
+   Si quieres modificar cómo se descarga el ticket, entra aquí. */
+/* Función: downloadTicketImage */
+async function downloadTicketImage(){
+  var paper=document.getElementById('ticketPaper');
+  var wrap=document.querySelector('#screen-ticket .ticket-wrap');
+  if(!paper||!wrap){
+    showAppModal('Ticket no disponible','No se encontró el ticket para descargar.');
+    return;
+  }
+
+  try{
+    showLoadingModal('Descargando tu QR','Descargando tu QR...');
+
+    if(state.currentGuest){
+      await renderTicket();
+      await new Promise(function(resolve){requestAnimationFrame(function(){requestAnimationFrame(resolve);});});
+    }
+
+    /* ===== CAPTURA DIRECTA DEL MISMO TICKET VISIBLE =====
+       No usa clone. Se captura la misma ficha visible dentro de .ticket-wrap,
+       ocultando solo los botones y quitando el fondo maroon. */
+    wrap.classList.add('ticket-download-capture');
+    await new Promise(function(resolve){requestAnimationFrame(function(){requestAnimationFrame(resolve);});});
+
+    await waitForTicketImages(wrap);
+
+    var exportWidth=Math.ceil(wrap.scrollWidth || wrap.offsetWidth || paper.offsetWidth);
+    var exportHeight=Math.ceil(wrap.scrollHeight || wrap.offsetHeight || paper.offsetHeight);
+    var codePart=(state.currentGuest&&state.currentGuest.accessCode)||String(document.getElementById('guestCode').textContent||'CODIGO').replace(/^SANTEON\s*-\s*/i,'').trim()||'CODIGO';
+    var fileName='SANTEON - '+codePart+'.jpg';
+
+    var dataUrl=await htmlToImage.toJpeg(wrap,{
+      quality:0.98,
+      pixelRatio:2,
+      cacheBust:true,
+      backgroundColor:'#eeeeee',
+      width:exportWidth,
+      height:exportHeight,
+      canvasWidth:exportWidth*2,
+      canvasHeight:exportHeight*2,
+      style:{
+        background:'#eeeeee',
+        margin:'0',
+        transform:'none'
+      }
+    });
+
+    if(!dataUrl || dataUrl.indexOf('data:image/jpeg')!==0){
+      throw new Error('No se pudo generar la imagen JPG');
+    }
+
+    triggerDownloadUrl(dataUrl,fileName);
+    setTimeout(function(){
+      hideLoadingModal();
+      resetAppToHome();
+    },500);
+  }catch(e){
+    console.log('Error al descargar imagen:',e);
+    hideLoadingModal();
+    showAppModal('Descarga no disponible','No se pudo descargar la imagen.');
+  }finally{
+    wrap.classList.remove('ticket-download-capture');
+  }
+}
+/* ===== FIN UTILIDADES DE DESCARGA ===== *//* ===== INICIALIZACIÓN GENERAL ===== */
+document.addEventListener('DOMContentLoaded',function(){updateLegalTimestamp();var phoneInput=document.getElementById('phone');if(phoneInput){phoneInput.addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,9);});}var docInput=document.getElementById('documentNumber');if(docInput){docInput.addEventListener('input',function(){if(state.currentDocType==='DNI'){this.value=this.value.replace(/\D/g,'').slice(0,8);}else{this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,9);}});}var regInput=document.getElementById('dni');if(regInput){regInput.addEventListener('input',function(){if(state.currentDocType==='DNI'){this.value=this.value.replace(/\D/g,'').slice(0,8);}else{this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,9);}});}var findInput=document.getElementById('searchValue');if(findInput){findInput.addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,8);});}updateDocumentLabels();selectDocumentType('DNI');var qr=document.getElementById('qrImage');if(qr){qr.crossOrigin='anonymous';qr.referrerPolicy='no-referrer';}var brand=document.querySelector('.ticket-brand');if(brand){brand.crossOrigin='anonymous';brand.onerror=function(){this.style.display='none';};}var logo=document.querySelector('.ticket-logo');if(logo){logo.crossOrigin='anonymous';logo.onerror=function(){this.style.display='none';};}});
+</script>
+</body>
+</html>
