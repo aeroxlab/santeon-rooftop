@@ -50,15 +50,30 @@
     .app-modal-text{font-size:16px;line-height:1.5;color:#555;margin:0 0 18px}
     .app-modal-btn{width:100%;border:none;border-radius:999px;padding:16px;font-size:18px;font-weight:800;background:#111;color:#fff;cursor:pointer}
     .app-modal-icon.success{background:#e8f7ee;color:#1f7a3f}
-    .loading-modal{position:fixed;inset:0;background:rgba(0,0,0,.38);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}
+    /* ===== LOADING VISUAL TIPO SISTEMA / BODETRONIC ===== */
+    .loading-modal{position:fixed;inset:0;background:radial-gradient(circle at top,rgba(255,255,255,.10),transparent 34%),rgba(35,0,0,.68);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
     .loading-modal.show{display:flex;animation:fadeIn .22s ease}
-    .loading-modal-card{width:100%;max-width:360px;background:#fff;color:#111;border-radius:28px;padding:28px 22px 22px;box-shadow:0 24px 50px rgba(0,0,0,.26);text-align:center}
-    .loading-spinner{width:60px;height:60px;margin:0 auto 14px;border-radius:999px;border:5px solid #f0dada;border-top-color:#8f1d1d;animation:spin 1s linear infinite}
-    .loading-title{font-size:22px;font-weight:800;margin:0 0 8px}
-    .loading-text{font-size:16px;line-height:1.5;color:#555;margin:0}
+    .loading-modal-card{width:100%;max-width:360px;background:linear-gradient(180deg,#ffffff 0%,#fff7f7 100%);color:#111;border-radius:30px;padding:28px 22px 24px;box-shadow:0 26px 70px rgba(0,0,0,.32),inset 0 0 0 1px rgba(143,29,29,.08);text-align:center;position:relative;overflow:hidden;animation:popIn .22s ease forwards}
+    .loading-modal-card:before{content:'';position:absolute;left:-35%;top:0;width:170%;height:2px;background:linear-gradient(90deg,transparent,#8f1d1d,transparent);animation:scanLine 1.7s ease-in-out infinite}
+    .loading-brand-mini{font-size:12px;font-weight:900;letter-spacing:2px;color:#8f1d1d;margin-bottom:10px;text-transform:uppercase}
+    .loading-orb{width:88px;height:88px;margin:0 auto 16px;border-radius:999px;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(180deg,#fff,#f6e9e9);box-shadow:0 14px 34px rgba(96,0,0,.18)}
+    .loading-orb:before{content:'';position:absolute;inset:-7px;border-radius:999px;border:2px solid rgba(143,29,29,.18);border-top-color:#8f1d1d;border-right-color:#600000;animation:spin 1.05s linear infinite}
+    .loading-orb:after{content:'';position:absolute;inset:9px;border-radius:999px;border:1px dashed rgba(143,29,29,.28);animation:spinReverse 2.2s linear infinite}
+    .loading-orb img{width:43px;height:58px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.16))}
+    .loading-title{font-size:22px;font-weight:900;margin:0 0 8px;color:#111}
+    .loading-text{font-size:15px;line-height:1.5;color:#555;margin:0 auto 16px;max-width:270px}
+    .loading-progress{height:8px;background:#f0dada;border-radius:999px;overflow:hidden;margin:0 auto;width:86%;box-shadow:inset 0 0 0 1px rgba(143,29,29,.08)}
+    .loading-progress span{display:block;height:100%;width:42%;border-radius:999px;background:linear-gradient(90deg,#600000,#8f1d1d,#c74a4a);animation:loadingBar 1.25s ease-in-out infinite}
+    .loading-dots{display:flex;justify-content:center;gap:6px;margin-top:14px}
+    .loading-dots span{width:7px;height:7px;border-radius:999px;background:#8f1d1d;opacity:.35;animation:dotPulse 1.2s ease-in-out infinite}
+    .loading-dots span:nth-child(2){animation-delay:.15s}.loading-dots span:nth-child(3){animation-delay:.30s}
     @keyframes fadeIn{from{opacity:0}to{opacity:1}}
     @keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
     @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes spinReverse{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+    @keyframes loadingBar{0%{transform:translateX(-120%);width:45%}50%{width:68%}100%{transform:translateX(235%);width:45%}}
+    @keyframes dotPulse{0%,100%{opacity:.28;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}
+    @keyframes scanLine{0%{transform:translateX(-70%);opacity:.2}50%{opacity:1}100%{transform:translateX(70%);opacity:.2}}
 
   </style>
 </head>
@@ -76,9 +91,14 @@
 
   <div id="loadingModal" class="loading-modal">
     <div class="loading-modal-card">
-      <div class="loading-spinner"></div>
+      <div class="loading-brand-mini">SANTEON SYSTEM</div>
+      <div class="loading-orb">
+        <img src="isotipo red.png" alt="Santeon">
+      </div>
       <h3 id="loadingModalTitle" class="loading-title">Buscando información</h3>
       <p id="loadingModalText" class="loading-text">Buscando información...</p>
+      <div class="loading-progress"><span></span></div>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
     </div>
   </div>
 
@@ -120,6 +140,8 @@ function showAppModal(title,message,buttonText,action,kind,icon){var iconEl=docu
 function showLoadingModal(title,text){var el=document.getElementById('loadingModal');var t=document.getElementById('loadingModalTitle');var p=document.getElementById('loadingModalText');if(t)t.textContent=title||'Buscando información';if(p)p.textContent=text||'Buscando información...';if(el)el.classList.add('show');}
 /* Función: hideLoadingModal */
 function hideLoadingModal(){var el=document.getElementById('loadingModal');if(el)el.classList.remove('show');}
+/* Función: waitForVisualLoading */
+function waitForVisualLoading(ms){return new Promise(function(resolve){setTimeout(resolve,ms||320);});}
 /* Función: confirmAppModal */
 async function confirmAppModal(){document.getElementById('appModal').classList.remove('show');var action=appModalAction;appModalAction=null;if(action){await action();}}
 /* Función: closeAppModal */
@@ -163,7 +185,68 @@ async function getDashboardGuestRecords(){var dash=await jsonpRequest({action:'a
 /* Función: pickLatestGuest */
 function pickLatestGuest(list){if(!Array.isArray(list)||!list.length)return null;return list.slice().sort(function(a,b){var at=new Date(a.issuedAt||a.validUntilISO||0).getTime()||0;var bt=new Date(b.issuedAt||b.validUntilISO||0).getTime()||0;return bt-at;})[0]||null;}
 /* Función: validateCode */
-async function validateCode(){var code=document.getElementById('eventCode').value.trim().toUpperCase();if(!code){showAppModal('Ingresa tu código','Debes escribir un código de acceso para continuar.');return;}try{var data=await jsonpRequest({action:'validate_access_code',code:code});if(!data.ok||!data.valid){showAppModal('Código no válido',data&&data.message?data.message:'Código inválido o vencido.');return;}state.currentAccessCode=code;resetDocumentScreen();resetRegisterForm();resetFindForm();try{var all=await getDashboardGuestRecords();var visibleCode=buildVisibleCode(code).toUpperCase();var tokenCode=('QR-'+code).toUpperCase();var sameCode=all.filter(function(item){var linkedCode=String(item.accessCode||'').trim().toUpperCase();var linkedVisible=String(item.visibleCode||'').trim().toUpperCase();var linkedToken=String(item.qrToken||'').trim().toUpperCase();return linkedCode===code||linkedVisible===visibleCode||linkedToken===tokenCode;});if(sameCode.length){var linked=pickLatestGuest(sameCode);if(linked){state.matchedGuestRecords=sameCode.slice();state.existingGuestRecord=linked;state.currentGuest=buildRecoveredPassData(linked);state.ticketBackScreen='screen-home';await renderTicket();goTo('screen-ticket');return;}}}catch(inner){}goTo('screen-document');}catch(e){showAppModal('Sin conexión','No se pudo validar el código en este momento.');}}
+async function validateCode(){
+  var code=document.getElementById('eventCode').value.trim().toUpperCase();
+  if(!code){
+    showAppModal('Ingresa tu código','Debes escribir un código de acceso para continuar.');
+    return;
+  }
+
+  showLoadingModal('Validando código','Comprobando el código de acceso...');
+
+  try{
+    var data=await jsonpRequest({action:'validate_access_code',code:code});
+
+    if(!data.ok||!data.valid){
+      hideLoadingModal();
+      showAppModal('Código no válido',data&&data.message?data.message:'Código inválido o vencido.');
+      return;
+    }
+
+    state.currentAccessCode=code;
+    showLoadingModal('Código validado','Preparando tu acceso...');
+    resetDocumentScreen();
+    resetRegisterForm();
+    resetFindForm();
+
+    try{
+      showLoadingModal('Verificando registro','Buscando si este código ya tiene un QR generado...');
+      var all=await getDashboardGuestRecords();
+      var visibleCode=buildVisibleCode(code).toUpperCase();
+      var tokenCode=('QR-'+code).toUpperCase();
+      var sameCode=all.filter(function(item){
+        var linkedCode=String(item.accessCode||'').trim().toUpperCase();
+        var linkedVisible=String(item.visibleCode||'').trim().toUpperCase();
+        var linkedToken=String(item.qrToken||'').trim().toUpperCase();
+        return linkedCode===code||linkedVisible===visibleCode||linkedToken===tokenCode;
+      });
+
+      if(sameCode.length){
+        var linked=pickLatestGuest(sameCode);
+        if(linked){
+          state.matchedGuestRecords=sameCode.slice();
+          state.existingGuestRecord=linked;
+          state.currentGuest=buildRecoveredPassData(linked);
+          state.ticketBackScreen='screen-home';
+          showLoadingModal('Recuperando tu QR','Cargando tu ticket registrado...');
+          await renderTicket();
+          await waitForVisualLoading(260);
+          hideLoadingModal();
+          goTo('screen-ticket');
+          return;
+        }
+      }
+    }catch(inner){}
+
+    showLoadingModal('Acceso permitido','Abriendo el siguiente paso...');
+    await waitForVisualLoading(300);
+    hideLoadingModal();
+    goTo('screen-document');
+  }catch(e){
+    hideLoadingModal();
+    showAppModal('Sin conexión','No se pudo validar el código en este momento.');
+  }
+}
 /* Función: normalizeBirthday */
 function normalizeBirthday(value){if(!value)return '';var text=String(value).trim();if(/^\d{4}-\d{2}-\d{2}/.test(text))return text.slice(0,10);var m=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){var dd=m[1].padStart(2,'0');var mm=m[2].padStart(2,'0');return m[3]+'-'+mm+'-'+dd;}var d=new Date(text);if(!isNaN(d.getTime()))return d.toISOString().slice(0,10);return ''; }
 /* Función: extractAccessCode */
@@ -219,6 +302,7 @@ async function generateExistingGuestQrDirect(){
   updateTicketBackButton();
   try{
     await generateExistingGuestQr();
+    await waitForVisualLoading(260);
     hideLoadingModal();
     goTo('screen-ticket');
   }catch(e){
@@ -227,7 +311,71 @@ async function generateExistingGuestQrDirect(){
   }
 }
 /* Función: continueWithDocument */
-async function continueWithDocument(){var raw=normalizeDocumentValue(document.getElementById('documentNumber').value);if(state.currentDocType==='DNI'){if(!isValidPeruDni(raw)){setDocumentStatus('Ingresa un DNI válido de 8 dígitos.', 'existing');return;}}else{if(!isValidForeignCard(raw)){setDocumentStatus('Ingresa un Carnet de extranjería válido de 9 caracteres.', 'existing');return;}}state.currentDocument=raw;setDocumentStatus('', 'new');showLoadingModal('Buscando información','Buscando información...');try{var items=await getDashboardGuestRecords();var matches=items.filter(function(item){return String(item.dni||'').trim().toUpperCase()===raw;});state.matchedGuestRecords=matches.slice();var sameCodeMatch=matches.filter(function(item){return String(item.accessCode||'').trim().toUpperCase()===String(state.currentAccessCode||'').trim().toUpperCase();});if(sameCodeMatch.length){var linked=pickLatestGuest(sameCodeMatch);state.existingGuestRecord=linked;state.currentGuest=buildRecoveredPassData(linked);state.ticketBackScreen='screen-home';await renderTicket();hideLoadingModal();goTo('screen-ticket');return;}document.getElementById('dni').value=raw;document.getElementById('acceptTerms').checked=false;updateDocumentLabels();var best=pickLatestGuest(matches);if(best){var enriched=await enrichGuestRecord(best,raw);state.existingGuestRecord=enriched;fillRegisterFields(enriched);setExistingGuestMode(true);document.getElementById('acceptTerms').checked=true;state.currentGuest=buildPassDataFromGuestInfo(enriched);setRegisterStatus('Tus datos registrados fueron cargados automáticamente.', 'existing');hideLoadingModal();showAppModal('✓ Estás registrado','Genera tu nuevo QR.','Generar QR',generateExistingGuestQrDirect,'success','✓');return;}state.existingGuestRecord=null;clearRegisterFields(false);document.getElementById('dni').value=raw;setRegisterEntryMode('new');setRegisterStatus('', 'new');hideLoadingModal();goTo('screen-register');}catch(e){hideLoadingModal();setDocumentStatus('No se pudo consultar tu información en este momento.', 'existing');}}
+async function continueWithDocument(){
+  var raw=normalizeDocumentValue(document.getElementById('documentNumber').value);
+  if(state.currentDocType==='DNI'){
+    if(!isValidPeruDni(raw)){setDocumentStatus('Ingresa un DNI válido de 8 dígitos.', 'existing');return;}
+  }else{
+    if(!isValidForeignCard(raw)){setDocumentStatus('Ingresa un Carnet de extranjería válido de 9 caracteres.', 'existing');return;}
+  }
+
+  state.currentDocument=raw;
+  setDocumentStatus('', 'new');
+  showLoadingModal('Consultando documento','Buscando información registrada...');
+
+  try{
+    var items=await getDashboardGuestRecords();
+    var matches=items.filter(function(item){return String(item.dni||'').trim().toUpperCase()===raw;});
+    state.matchedGuestRecords=matches.slice();
+    var sameCodeMatch=matches.filter(function(item){return String(item.accessCode||'').trim().toUpperCase()===String(state.currentAccessCode||'').trim().toUpperCase();});
+
+    if(sameCodeMatch.length){
+      var linked=pickLatestGuest(sameCodeMatch);
+      state.existingGuestRecord=linked;
+      state.currentGuest=buildRecoveredPassData(linked);
+      state.ticketBackScreen='screen-home';
+      showLoadingModal('Recuperando tu QR','Cargando tu ticket registrado...');
+      await renderTicket();
+      await waitForVisualLoading(260);
+      hideLoadingModal();
+      goTo('screen-ticket');
+      return;
+    }
+
+    document.getElementById('dni').value=raw;
+    document.getElementById('acceptTerms').checked=false;
+    updateDocumentLabels();
+    var best=pickLatestGuest(matches);
+
+    if(best){
+      showLoadingModal('Datos encontrados','Cargando tu información registrada...');
+      var enriched=await enrichGuestRecord(best,raw);
+      state.existingGuestRecord=enriched;
+      fillRegisterFields(enriched);
+      setExistingGuestMode(true);
+      document.getElementById('acceptTerms').checked=true;
+      state.currentGuest=buildPassDataFromGuestInfo(enriched);
+      setRegisterStatus('Tus datos registrados fueron cargados automáticamente.', 'existing');
+      await waitForVisualLoading(260);
+      hideLoadingModal();
+      showAppModal('✓ Estás registrado','Genera tu nuevo QR.','Generar QR',generateExistingGuestQrDirect,'success','✓');
+      return;
+    }
+
+    state.existingGuestRecord=null;
+    clearRegisterFields(false);
+    document.getElementById('dni').value=raw;
+    setRegisterEntryMode('new');
+    setRegisterStatus('', 'new');
+    showLoadingModal('Nuevo registro','Preparando el formulario...');
+    await waitForVisualLoading(260);
+    hideLoadingModal();
+    goTo('screen-register');
+  }catch(e){
+    hideLoadingModal();
+    setDocumentStatus('No se pudo consultar tu información en este momento.', 'existing');
+  }
+}
 /* Función: formatDateTime */
 function formatDateTime(date){return date.toLocaleString('es-PE');}
 /* Función: buildVisibleCode */
@@ -273,7 +421,7 @@ function buildQrImageDataUrl(qrValue){
 /* Función: renderTicket */
 async function renderTicket(){if(!state.currentGuest)return;var guestName=normalizeRealName(state.currentGuest.fullName)||normalizeRealName(document.getElementById('fullName').value)||normalizeRealName(state.existingGuestRecord&&state.existingGuestRecord.fullName)||'';var guestPromotor=(state.currentGuest.promotor||document.getElementById('promotorName').value||'').replace(/\s+/g,' ').trim();var nameEl=document.getElementById('guestName');nameEl.textContent=guestName?guestName.toUpperCase():'';nameEl.style.display=guestName?'block':'none';document.getElementById('guestCode').textContent=state.currentGuest.visibleCode;document.getElementById('guestPromotor').textContent=(guestPromotor||'').toUpperCase();document.getElementById('guestType').textContent=state.currentGuest.type;updateTicketBackButton();var qrImage=document.getElementById('qrImage');if(qrImage){var qrValue=String(state.currentGuest.qrToken||('QR-'+(state.currentGuest.accessCode||state.currentAccessCode))).trim();var qrSrc=buildQrImageDataUrl(qrValue);qrImage.crossOrigin='anonymous';qrImage.referrerPolicy='no-referrer';qrImage.src=qrSrc||('https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(qrValue));}}
 /* Función: generatePass */
-async function generatePass(){if(!state.currentAccessCode){showAppModal('Código requerido','Primero debes ingresar un código de acceso válido.', 'Volver al inicio', resetAppToHome);return;}var docValue=normalizeDocumentValue(document.getElementById('dni').value.trim());var fullName=normalizeRealName(document.getElementById('fullName').value.trim());var phone=document.getElementById('phone').value.trim();var email=document.getElementById('email').value.trim();var birthday=document.getElementById('birthday').value.trim();var type=document.getElementById('ticketType').value;var promotor=document.getElementById('promotorName').value.trim();if(state.currentDocType==='DNI'){if(!isValidPeruDni(docValue)){showAppModal('DNI inválido','Ingresa un DNI válido de 8 dígitos.');return;}}else{if(!isValidForeignCard(docValue)){showAppModal('Carnet inválido','Ingresa un Carnet de extranjería válido de 9 caracteres.');return;}}var missing=[];if(!fullName)missing.push('nombre completo');if(!phone)missing.push('celular');if(!birthday)missing.push('cumpleaños');if(!promotor)missing.push('promotor');if(missing.length){showAppModal('Datos incompletos','Falta '+missing.join(', ')+'.');return;}if(!document.getElementById('acceptTerms').checked){showAppModal('Falta tu aceptación','Debes aceptar los términos y condiciones.');return;}state.currentGuest=buildCurrentPassData({dni:docValue,fullName:fullName,phone:phone,email:email,birthday:birthday,type:type,promotor:promotor});showLoadingModal('Generando tu QR','Generando tu QR...');try{if(!currentCodeAlreadyLinkedToGuest(state.currentGuest)){await saveGuestToSheet();}state.ticketBackScreen='screen-home';updateTicketBackButton();await renderTicket();hideLoadingModal();goTo('screen-ticket');return;}catch(e){hideLoadingModal();showAppModal('No se pudo registrar','No se pudo guardar el registro en la base de datos.');}}
+async function generatePass(){if(!state.currentAccessCode){showAppModal('Código requerido','Primero debes ingresar un código de acceso válido.', 'Volver al inicio', resetAppToHome);return;}var docValue=normalizeDocumentValue(document.getElementById('dni').value.trim());var fullName=normalizeRealName(document.getElementById('fullName').value.trim());var phone=document.getElementById('phone').value.trim();var email=document.getElementById('email').value.trim();var birthday=document.getElementById('birthday').value.trim();var type=document.getElementById('ticketType').value;var promotor=document.getElementById('promotorName').value.trim();if(state.currentDocType==='DNI'){if(!isValidPeruDni(docValue)){showAppModal('DNI inválido','Ingresa un DNI válido de 8 dígitos.');return;}}else{if(!isValidForeignCard(docValue)){showAppModal('Carnet inválido','Ingresa un Carnet de extranjería válido de 9 caracteres.');return;}}var missing=[];if(!fullName)missing.push('nombre completo');if(!phone)missing.push('celular');if(!birthday)missing.push('cumpleaños');if(!promotor)missing.push('promotor');if(missing.length){showAppModal('Datos incompletos','Falta '+missing.join(', ')+'.');return;}if(!document.getElementById('acceptTerms').checked){showAppModal('Falta tu aceptación','Debes aceptar los términos y condiciones.');return;}state.currentGuest=buildCurrentPassData({dni:docValue,fullName:fullName,phone:phone,email:email,birthday:birthday,type:type,promotor:promotor});showLoadingModal('Generando tu QR','Generando tu QR...');try{if(!currentCodeAlreadyLinkedToGuest(state.currentGuest)){await saveGuestToSheet();}state.ticketBackScreen='screen-home';updateTicketBackButton();await renderTicket();await waitForVisualLoading(260);hideLoadingModal();goTo('screen-ticket');return;}catch(e){hideLoadingModal();showAppModal('No se pudo registrar','No se pudo guardar el registro en la base de datos.');}}
 /* Función: findGuest */
 async function findGuest(){return;}
 /* ===== UTILIDADES DE DESCARGA DEL TICKET QR ===== */
